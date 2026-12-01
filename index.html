@@ -3782,7 +3782,15 @@ body:has(.ph-app) #c-mesa, body:has(.ph-split) #c-mesa { max-width: none; paddin
   function plAccion(act, b) {
     if (act === "pl-volver") plVolver("elegir");
     else if (act === "pl-inicio") plVolver("inicio");
-    else if (act === "pl-ir") biIrPaso(b.dataset.v);
+    else if (act === "pl-ir") { borBorrar = null; biIrPaso(b.dataset.v); }
+    else if (act === "pl-descartar") {
+      var k = "curso-" + b.dataset.pl;
+      if (borBorrar !== k) { borBorrar = k; pintarCuerpo("mesa"); return; }
+      borBorrar = null;
+      if (b.dataset.pl === "ing") { S.ing = ingVacio(); S.ingFoto = null; ingGuardar(); }
+      else { S.bi = biNormal({ titulo: "", lugar: "", horario: "", req: [""], tar: [""], fecha: "", ref: "" }); biQR = null; biGuardarQR(); biGuardar(); }
+      S.plDirty = false; pintarCuerpo("mesa"); avisar("Descartado.");
+    }
     else if (act === "pl-nombre-ok") plNombreOk();
     else if (act === "pl-nueva") { if (b.dataset.pl === "ing") mesaAccion("ing-elegir", { dataset: { v: "nueva" } }); else mesaAccion("bi-nueva", b); }
     else if (act === "pl-ejemplo") { if (b.dataset.pl === "ing") mesaAccion("ing-elegir", { dataset: { v: "ejemplo" } }); else mesaAccion("bi-con-ejemplo", b); }
@@ -3844,7 +3852,7 @@ body:has(.ph-app) #c-mesa, body:has(.ph-split) #c-mesa { max-width: none; paddin
     var f = x.f ? new Date(x.f) : null, cuando = f && !isNaN(f) ? f.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "", conf = borBorrar === x.id;
     var meta = [x.pl === "ing" ? "Ingresos" : "Búsqueda interna", x.curso ? "en curso" : cuando].filter(Boolean).join(" · ") + (borEstaMandado(x.d) ? " · ya mandado" : "");
     return '<div class="ph-fil"><div><b>' + esc(borTitulo(x)) + '</b><span>' + esc(meta) + '</span></div>' +
-      (x.curso ? '<button type="button" class="ph-btn" data-act="bi-paso" data-v="datos" data-pl="' + x.pl + '">Seguir</button>' :
+      (x.curso ? '<button type="button" class="ph-btn" data-act="bi-paso" data-v="datos" data-pl="' + x.pl + '">Seguir</button><button type="button" class="ph-btn ' + (borBorrar === "curso-" + x.pl ? 'peligro' : 'claro') + '" data-act="pl-descartar" data-pl="' + x.pl + '">' + (borBorrar === "curso-" + x.pl ? 'Sí, descartar' : 'Descartar') + '</button>' :
         '<button type="button" class="ph-btn" data-act="bi-bor-abrir" data-id="' + esc(x.id) + '">Abrir</button><button type="button" class="ph-btn ' + (conf ? 'peligro' : 'claro') + '" data-act="bi-bor-borrar" data-id="' + esc(x.id) + '">' + (conf ? 'Sí, borrar' : 'Borrar') + '</button>') + '</div>';
   }
   function plEnviosHTML() {
