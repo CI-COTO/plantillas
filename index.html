@@ -6,7 +6,7 @@
 <title>Plantillas BI e Ingresos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Dosis:wght@300;600;700&family=Roboto:wght@400;700&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Dosis:wght@300;400;500;600;700&family=Roboto:wght@400;700&family=Permanent+Marker&display=swap">
 <style>
 /* Escritorio con ventanas sueltas, dock abajo y Gastly flotando (estilo A elegido por Jony). Una sola estética oscura, a propósito. */
 :root {
@@ -3861,7 +3861,7 @@ function gAuto(w, h, cab) {
   }
   function gradPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="grad-f-nombre">Nombre de los archivos</label></div><input class="campo" id="grad-f-nombre" data-grad-nom="1" value="' + esc(d.nombre || gradBaseAuto()) + '" placeholder="' + esc(gradBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el SVG</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button></div></div>';
   }
   function gradEditorHTML() {
     var d = gradForm(), paso = biPaso();
@@ -3888,11 +3888,7 @@ function gAuto(w, h, cab) {
     if (act === "grad-sumar") { if (d.personas.length < 2) { d.personas.push(gradPersona()); gradGuardar(); pintarCuerpo("mesa"); } }
     else if (act === "grad-quitar") { var i = +b.dataset.i, q = d.personas[i]; if (d.personas.length > 1 && q) { d.personas.splice(i, 1); gradGuardar(); pintarCuerpo("mesa"); if (gradLleno(q)) avisarAccion("Saqué a " + gradNomCorto(q, i) + ".", "Deshacer", function () { gradForm().personas.splice(i, 0, q); gradGuardar(); pintarCuerpo("mesa"); }); } }
     else if (act === "grad-foto") gradFotoMover(+b.dataset.i, b.dataset.v);
-    else if (act === "grad-bajar") {
-      var svg = gradSVGde(d), bl = new Blob([svg], { type: "image/svg+xml" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(bl); a.download = gradBase() + ".svg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      avisar("Bajé " + gradBase() + ".svg (fuentes Dosis sin incrustar).");
-    }
+    else if (act === "grad-bajar") gradZipBajar();
     else return false;
     return true;
   }
@@ -4128,7 +4124,7 @@ function nAuto(w, h, cab) {
   }
   function nacPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="nac-f-nombre">Nombre de los archivos</label></div><input class="campo" id="nac-f-nombre" data-nac-nom="1" value="' + esc(d.nombre || nacBaseAuto()) + '" placeholder="' + esc(nacBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el SVG</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el .zip</button></div></div>';
   }
   function nacEditorHTML() {
     var d = nacForm(), paso = biPaso();
@@ -4155,11 +4151,7 @@ function nAuto(w, h, cab) {
     if (act === "nac-sumar") { if (d.personas.length < 4) { d.personas.push(nacPersona()); nacGuardar(); pintarCuerpo("mesa"); } }
     else if (act === "nac-quitar") { var i = +b.dataset.i, q = d.personas[i]; if (d.personas.length > 1 && q) { d.personas.splice(i, 1); nacGuardar(); pintarCuerpo("mesa"); if (nacLleno(q)) avisarAccion("Saqué a " + nacNomCorto(q, i) + ".", "Deshacer", function () { nacForm().personas.splice(i, 0, q); nacGuardar(); pintarCuerpo("mesa"); }); } }
     else if (act === "nac-foto") nacFotoMover(+b.dataset.i, b.dataset.v);
-    else if (act === "nac-bajar") {
-      var svg = nacSVGde(d), bl = new Blob([svg], { type: "image/svg+xml" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(bl); a.download = nacBase() + ".svg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      avisar("Bajé " + nacBase() + ".svg (fuentes Dosis sin incrustar).");
-    }
+    else if (act === "nac-bajar") nacZipBajar();
     else return false;
     return true;
   }
@@ -4314,7 +4306,7 @@ function dSVG(d, logo, hero) {
   }
   function donPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="don-f-nombre">Nombre de los archivos</label></div><input class="campo" id="don-f-nombre" data-don-arch="1" value="' + esc(d.arch || donBaseAuto()) + '" placeholder="' + esc(donBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el SVG</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el .zip</button></div></div>';
   }
   function donEditorHTML() {
     var d = donForm(), paso = biPaso();
@@ -4326,11 +4318,7 @@ function dSVG(d, logo, hero) {
   function donAccion(act, b) {
     var d = donForm();
     if (act === "don-centros") { d.p2 = DON_CENTROS; donGuardar(); pintarCuerpo("mesa"); }
-    else if (act === "don-bajar") {
-      var svg = donSVGde(d), bl = new Blob([svg], { type: "image/svg+xml" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(bl); a.download = donBase() + ".svg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      avisar("Bajé " + donBase() + ".svg (fuente Roboto sin incrustar).");
-    }
+    else if (act === "don-bajar") donZipBajar();
     else return false;
     return true;
   }
@@ -4357,6 +4345,43 @@ function dSVG(d, logo, hero) {
     if (txt) avisarAccion(txt, "Deshacer", function () { S.don = antes; guardarLocal("donForm", antes); pintarCuerpo("mesa"); });
   }
   function donNueva(ej) { plantillaPoner("don"); donReemplazar(ej ? donEjemplo() : donVacio(), ej ? "Cargué el ejemplo." : "Donantes nuevo, vacío."); biIrPaso("datos"); }
+
+  // ===== Graduados, Nacimientos y Donantes: se bajan en .zip (el .ai con textos y fotos editables, el PNG a 96 ppi y Links), igual que Ingresos
+  var plZipOcupado = false;
+  function plZipFuentes() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(["300 13px Dosis", "400 14px Dosis", "500 20px Dosis", "600 15px Dosis", "700 42px Dosis", "400 17px Montserrat", "400 17px Roboto", "700 17px Roboto"].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { return document.fonts.ready; }).catch(function () {});
+  }
+  function plZipBoton(act) { var b = document.querySelector('[data-act="' + act + '"]'); if (b) { b.disabled = plZipOcupado; b.textContent = plZipOcupado ? "Armando el .zip…" : "Bajar el .zip"; } }
+  // las fotos originales (o la achicada si ya no está el archivo) para Links
+  function plZipLinks(carpeta, hero, heroNombre, personas, mem) {
+    var out = [{ name: carpeta + "/Links/" + heroNombre, data: biDatos(hero).bytes }], usados = {}, hechas = {}, esperas = [];
+    (personas || []).forEach(function (p, j) {
+      var f = p.foto; if (!f || hechas[f.k]) return; hechas[f.k] = 1;
+      var base = biLimpiaNombre(String(f.n || "").replace(/\.[a-z0-9]{2,4}$/i, "")) || biLimpiaNombre((String(p.ape || "").trim() + " " + String(p.nom || "").trim()).trim()) || "Foto " + (j + 1), nom = base, k = 2;
+      while (usados[nom.toLowerCase()]) nom = base + " " + k++; usados[nom.toLowerCase()] = 1;
+      var m = mem && mem[f.k];
+      if (m && m.b && m.b.arrayBuffer) esperas.push(m.b.arrayBuffer().then(function (ab) { out.push({ name: carpeta + "/Links/" + nom + "." + biExt(m.b.type || "image/png"), data: new Uint8Array(ab) }); }, function () { var dt = biDatos(f.href); if (dt) out.push({ name: carpeta + "/Links/" + nom + "." + biExt(dt.mime), data: dt.bytes }); }));
+      else { var dt = biDatos(f.href); if (dt) out.push({ name: carpeta + "/Links/" + nom + "." + biExt(dt.mime), data: dt.bytes }); }
+    });
+    return Promise.all(esperas).then(function () { return out; });
+  }
+  // o = { act, tiene, base, titulo, svg, hero, heroNombre, personas, mem }
+  function plZipBajar(o) {
+    if (plZipOcupado) return;
+    if (!o.tiene) { avisar("Completá los datos antes de bajar la pieza."); return; }
+    plZipOcupado = true; plZipBoton(o.act);
+    var base = o.base, svg = o.svg();
+    plZipFuentes().then(function () {
+      return Promise.all([biPDF([svg], o.titulo + " " + base.slice(0, 5)), biRaster(svg, 96, "png"), plZipLinks(base, o.hero, o.heroNombre, o.personas, o.mem)]);
+    }).then(function (z) {
+      var f = [{ name: base + "/" + base + ".ai", data: z[0] }, { name: base + "/" + base + ".png", data: z[1] }].concat(z[2]);
+      return downloadsNS.save({ filename: base + ".zip", data: biZip(f) }).then(function () { avisar("Bajé " + base + ".zip: el .ai, el .png a 96 ppi y Links."); });
+    }).then(null, function () { avisar("No se pudo armar el .zip."); }).then(function () { plZipOcupado = false; plZipBoton(o.act); });
+  }
+  function gradZipBajar() { var d = gradForm(); plZipBajar({ act: "grad-bajar", tiene: gradTieneDatos(d), base: gradBase(), titulo: "Graduados", svg: function () { return gradSVGde(d); }, hero: GRAD_ASSETS.hero, heroNombre: "Graduados_cabecera.jpg", personas: gradVisibles(d), mem: gradMem }); }
+  function nacZipBajar() { var d = nacForm(); plZipBajar({ act: "nac-bajar", tiene: nacTieneDatos(d), base: nacBase(), titulo: "Nacimientos", svg: function () { return nacSVGde(d); }, hero: NAC_ASSETS.hero, heroNombre: "Nacimientos_cabecera.jpg", personas: nacVisibles(d), mem: nacMem }); }
+  function donZipBajar() { var d = donForm(); plZipBajar({ act: "don-bajar", tiene: donTieneDatos(d), base: donBase(), titulo: "Donantes", svg: function () { return donSVGde(d); }, hero: DON_ASSETS.hero, heroNombre: "Donantes_cabecera.jpg", personas: [], mem: {} }); }
 
   // ===== «Mandar a Jony»: guarda lo que armó Rocío en el Firestore de Jony (por la API REST, sin librerías).
   // Las reglas del proyecto dejan solo crear documentos (envios y envios/…/partes), nunca leer ni borrar.
