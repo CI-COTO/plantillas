@@ -1607,6 +1607,17 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
 .ph-cab .ph-marca2 { padding: 0; min-width: 0; }
 .ph-nav svg { flex-shrink: 0; }
 .ph-app.plegado .ph-side { width: 76px; padding: 18px 12px; overflow: visible; }
+/* Abrir y cerrar el menú sin saltos: mismos márgenes en los dos estados (el ☰ y los íconos no se mueven)
+   y sin cortes de línea mientras la columna se ensancha */
+@media (min-width: 821px) {
+  .ph-side, .ph-app.plegado .ph-side { padding: 22px 15px; }
+  .ph-side { overflow: hidden; }
+  .ph-app.plegado .ph-side { overflow: visible; }
+  .ph-nav { padding: 0 12px; }
+  .ph-cab { min-height: 46px; align-items: center; }
+  .ph-marca2 b, .ph-marca2 small, .ph-nav .lbl, .ph-yo small, .ph-cam { white-space: nowrap; }
+  .ph-yo { padding: 8px 8px; }
+}
 .ph-app.plegado .ph-marca2, .ph-app.plegado .ph-nav .lbl, .ph-app.plegado .ph-nav .cnt, .ph-app.plegado .ph-yo > span:nth-child(2), .ph-app.plegado .ph-cam { display: none; }
 .ph-app.plegado .ph-nav { padding: 0; justify-content: center; position: relative; }
 .ph-app.plegado .ph-nav.con::before { content: ""; position: absolute; top: 12px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
