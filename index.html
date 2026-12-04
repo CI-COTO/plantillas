@@ -2209,7 +2209,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
       '<span class="bi-mini-t"><small>Mailing</small><span class="bi-mini-e" id="ing-mini-est">' + ingEstHTML(true) + '</span><b>Ver grande ›</b></span></button>') +
       '<div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="ing-f-nombre">Nombre de los archivos</label><button type="button" class="bi-chip" data-act="ing-nom-auto" id="ing-nom-auto"' + (ingNomPropio() ? '' : ' hidden') + '>Usar el automático</button></div>' +
       '<input class="campo" id="ing-f-nombre" data-ing-nom="1" value="' + esc(d.nombre || ingBaseAuto()) + '" placeholder="' + esc(ingBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="ing-bajar-zip" id="ing-zip"' + (ingArmando ? ' disabled' : '') + '>' + (ingArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="ing-bajar-zip" id="ing-zip"' + (ingArmando ? ' disabled' : '') + '>' + (ingArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button><button type="button" class="boton suave" data-act="ing-bajar-img">Bajar el .png</button></div></div>';
   }
   // acomodar la foto: el círculo grande se arrastra, el tamaño va con la barra (o + y −) y las flechas la mueven de a 1 pt (con Mayús, de a 5)
   function ingFotoGrandeSVG(f, m) {
@@ -2355,6 +2355,10 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
     else if (act === "ing-ver-grande") { biIrPaso("vista"); }
     else if (act === "ing-nom-auto") { d.nombre = ""; ingGuardar(); ingNomRefrescar(true); var nf = document.getElementById("ing-f-nombre"); if (nf) nf.focus(); }
     else if (act === "ing-bajar-zip") { ingBajarZip().then(function (ok) { if (ok) pintarCuerpo("mesa"); }); }
+    else if (act === "ing-bajar-img") {
+      var di = ingForm(); if (!ingTieneDatos(di)) { avisar("Sumá a los que entran antes de bajar la pieza."); return true; }
+      plImgBajar({ boton: b, nombre: ingBase(), tipo: "png", ppi: 96, svg: function () { return Promise.all([ingFotosDatos(di), ingFuentesListas()]).then(function (r) { return ingSVG(di, { modo: "archivo", fotos: r[0] }); }); }, listo: function (n) { ingTareaBajada(n); } });
+    }
     else return false;
     return true;
   }
@@ -3009,7 +3013,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
       '<span class="bi-mini-t"><small>A4 color</small><span class="bi-mini-e" id="bi-mini-est"><span class="bi-punto ' + biEst.c + '" aria-hidden="true"></span>' + esc(biEst.txt) + '</span><b>Ver grande ›</b></span></button>') +
       '<div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="bi-f-nombre">Nombre de los archivos</label><button type="button" class="bi-chip" data-act="bi-nom-auto" id="bi-nom-auto"' + (biNomPropio() ? '' : ' hidden') + '>Usar el automático</button></div>' +
       '<input class="campo" id="bi-f-nombre" data-bi-nom="1" value="' + esc(d.nombre || biBaseAuto()) + '" placeholder="' + esc(biBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button><button type="button" class="boton suave" data-act="bi-bajar-img">Bajar el .' + ((S.biVista || "mail") === "mail" ? "png" : "jpg") + '</button></div></div>';
   }
   function biPasoRefrescar() {
     var c = "bi-punto " + biEst.c;
@@ -3942,7 +3946,7 @@ function gAuto(w, h, cab) {
   }
   function gradPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="grad-f-nombre">Nombre de los archivos</label></div><input class="campo" id="grad-f-nombre" data-grad-nom="1" value="' + esc(d.nombre || gradBaseAuto()) + '" placeholder="' + esc(gradBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="grad-bajar-img">Bajar el .png</button></div></div>';
   }
   function gradEditorHTML() {
     var d = gradForm(), paso = biPaso();
@@ -3970,6 +3974,7 @@ function gAuto(w, h, cab) {
     else if (act === "grad-quitar") { var i = +b.dataset.i, q = d.personas[i]; if (d.personas.length > 1 && q) { d.personas.splice(i, 1); gradGuardar(); pintarCuerpo("mesa"); if (gradLleno(q)) avisarAccion("Saqué a " + gradNomCorto(q, i) + ".", "Deshacer", function () { gradForm().personas.splice(i, 0, q); gradGuardar(); pintarCuerpo("mesa"); }); } }
     else if (act === "grad-foto") gradFotoMover(+b.dataset.i, b.dataset.v);
     else if (act === "grad-bajar") gradZipBajar();
+    else if (act === "grad-bajar-img") { var dg = gradForm(); plImgDe({ tiene: gradTieneDatos(dg), base: gradBase(), svg: function () { return gradSVGde(dg); } }, b); }
     else return false;
     return true;
   }
@@ -4205,7 +4210,7 @@ function nAuto(w, h, cab) {
   }
   function nacPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="nac-f-nombre">Nombre de los archivos</label></div><input class="campo" id="nac-f-nombre" data-nac-nom="1" value="' + esc(d.nombre || nacBaseAuto()) + '" placeholder="' + esc(nacBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el .zip</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="nac-bajar-img">Bajar el .png</button></div></div>';
   }
   function nacEditorHTML() {
     var d = nacForm(), paso = biPaso();
@@ -4233,6 +4238,7 @@ function nAuto(w, h, cab) {
     else if (act === "nac-quitar") { var i = +b.dataset.i, q = d.personas[i]; if (d.personas.length > 1 && q) { d.personas.splice(i, 1); nacGuardar(); pintarCuerpo("mesa"); if (nacLleno(q)) avisarAccion("Saqué a " + nacNomCorto(q, i) + ".", "Deshacer", function () { nacForm().personas.splice(i, 0, q); nacGuardar(); pintarCuerpo("mesa"); }); } }
     else if (act === "nac-foto") nacFotoMover(+b.dataset.i, b.dataset.v);
     else if (act === "nac-bajar") nacZipBajar();
+    else if (act === "nac-bajar-img") { var dn = nacForm(); plImgDe({ tiene: nacTieneDatos(dn), base: nacBase(), svg: function () { return nacSVGde(dn); } }, b); }
     else return false;
     return true;
   }
@@ -4391,7 +4397,7 @@ function dSVG(d, logo, hero) {
   }
   function donPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="don-f-nombre">Nombre de los archivos</label></div><input class="campo" id="don-f-nombre" data-don-arch="1" value="' + esc(d.arch || donBaseAuto()) + '" placeholder="' + esc(donBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el .zip</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="don-bajar-img">Bajar el .png</button></div></div>';
   }
   function donEditorHTML() {
     var d = donForm(), paso = biPaso();
@@ -4405,6 +4411,7 @@ function dSVG(d, logo, hero) {
     var d = donForm();
     if (act === "don-centros") { d.p2 = DON_CENTROS; donGuardar(); pintarCuerpo("mesa"); }
     else if (act === "don-bajar") donZipBajar();
+    else if (act === "don-bajar-img") { var dd = donForm(); plImgDe({ tiene: donTieneDatos(dd), base: donBase(), svg: function () { return donSVGde(dd); } }, b); }
     else return false;
     return true;
   }
@@ -4452,6 +4459,17 @@ function dSVG(d, logo, hero) {
     });
     return Promise.all(esperas).then(function () { return out; });
   }
+  // Bajar solo la imagen de la pieza, sin el .zip. o = { boton, nombre, tipo: "png" | "jpg", ppi, svg: () => Promise<svg>, listo }
+  var plImgOcupado = false;
+  function plImgBajar(o) {
+    if (plImgOcupado) return; plImgOcupado = true;
+    var b = o.boton, txt = b ? b.textContent : ""; if (b) { b.disabled = true; b.textContent = "Armando el ." + o.tipo + "…"; }
+    var nombre = o.nombre + "." + o.tipo;
+    Promise.resolve().then(o.svg).then(function (svg) { return biRaster(svg, o.ppi, o.tipo); }).then(function (u) {
+      return downloadsNS.save({ filename: nombre, data: new Blob([u], { type: o.tipo === "jpg" ? "image/jpeg" : "image/png" }) }).then(function () { if (o.listo) o.listo(nombre); else avisar("Bajé " + nombre + "."); });
+    }).then(null, function () { avisar("No se pudo armar la imagen."); }).then(function () { plImgOcupado = false; if (b && b.isConnected) { b.disabled = false; b.textContent = txt; } });
+  }
+  function plImgDe(o, b) { if (!o.tiene) { avisar("Completá los datos antes de bajar la pieza."); return; } plImgBajar({ boton: b, nombre: o.base, tipo: "png", ppi: 96, svg: function () { return plZipFuentes().then(function () { return o.svg(); }); } }); }
   // o = { act, tiene, base, titulo, svg, hero, heroNombre, personas, mem }
   function plZipBajar(o) {
     if (plZipOcupado) return;
@@ -4568,7 +4586,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function extVistaHTML(k, d) { return '<div class="bi-ver ing-ver"><div class="bi-prev-cab"><h4>Mailing</h4></div><div class="bi-prev ing-prev"><div id="ext-prev" class="bi-svg">' + extSVGde(k, d) + '</div></div></div>'; }
   function extPieHTML(k, d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="ext-f-nombre">Nombre de los archivos</label></div><input class="campo" id="ext-f-nombre" data-ext-arch="1" data-k="' + k + '" value="' + esc(d.arch || extBaseAuto(k)) + '" placeholder="' + esc(extBaseAuto(k)) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="ext-bajar" data-k="' + k + '">Bajar el .zip</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Revisar y mandar ›</button><button type="button" class="boton suave" data-act="ext-bajar" data-k="' + k + '">Bajar el .zip</button><button type="button" class="boton suave" data-act="ext-bajar-img" data-k="' + k + '">Bajar el .png</button></div></div>';
   }
   function extEditorHTML(k) {
     var d = extForm(k), paso = biPaso();
@@ -4585,6 +4603,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     if (act === "ext-fmt") { fmtAccion(b); return true; }
     var k = b.dataset.k || plantillaSel(), d = extForm(k);
     if (act === "ext-texto-auto") { d.txt = ""; d.sz1 = 0; extGuardar(k); pintarCuerpo("mesa"); return true; }
+    if (act === "ext-bajar-img") { plImgDe({ tiene: extTieneDatos(k, d), base: extBase(k), svg: function () { return extSVGde(k, d); } }, b); return true; }
     if (act === "ext-bajar") {
       var f = EXT[k].fondo ? EXT_ASSETS.fondo[EXT[k].fondo] : EXT[k].vec ? EXT_ASSETS.hero[k] : null;
       plZipBajar({ act: "ext-bajar", tiene: extTieneDatos(k, d), base: extBase(k), titulo: EXT[k].nom, svg: function () { return extSVGde(k, d); }, hero: f, heroNombre: (EXT[k].vec ? "Imagen_" : "Fondo_") + EXT[k].arch + ".jpg", personas: [], mem: {} });
@@ -5150,6 +5169,11 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     else if (act === "bi-ejemplo") { biReemplazar(biEjemplo(), "Cargué el ejemplo."); }
     else if (act === "bi-vaciar") { biReemplazar({ titulo: "", lugar: "", horario: "", req: [""], tar: [""], fecha: "", ref: "" }, "Formulario vacío.", null); setTimeout(function () { var q = document.getElementById("bi-f-titulo"); if (q) q.focus(); }, 40); }
     else if (act === "bi-bajar-zip") { biBajarZip().then(function (ok) { if (ok) pintarCuerpo("mesa"); }); }
+    else if (act === "bi-bajar-img") {
+      // la pieza que se está viendo: el mailing en .png (96 ppi), el A4 color o ByN en .jpg (72 ppi), con los mismos nombres que en el .zip
+      var vv = S.biVista || "mail", bb = biBase();
+      plImgBajar({ boton: b, nombre: vv === "mail" ? bb : bb + "_A4" + (vv === "byn" ? "_ByN" : ""), tipo: vv === "mail" ? "png" : "jpg", ppi: vv === "mail" ? 96 : 72, svg: function () { return biFuentesListas().then(function () { return biSVG(vv, true); }); }, listo: function (n) { biAnotarHecha(); biTareaBajada(n); } });
+    }
     else if (act === "bi-nom-auto") { biForm().nombre = ""; biGuardar(); biNomRefrescar(true); var nf = document.getElementById("bi-f-nombre"); if (nf) nf.focus(); }
     else if (act === "bi-corregir") { S.biCorregir = !S.biCorregir; S.biPop = null; pintarCuerpo("mesa"); }
     else if (act === "bi-zona") { biAbrirPop(b.dataset.k); }
