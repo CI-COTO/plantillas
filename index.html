@@ -6309,7 +6309,6 @@ function dSVG(d, logo, hero) {
   function donBaseAuto() { var h = new Date(); return pad(h.getMonth() + 1) + "-" + pad(h.getDate()) + "-DadoresSangre"; }
   function donBase() { var d = donForm(), n = String(d.arch || "").trim() || donBaseAuto(); return String(n).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || donBaseAuto(); }
   function donSVGde(d) { return dSVG({ nombre: d.nombre, detalle: d.detalle, p2: d.p2, singular: d.singular, sz1: d.sz1, sz2: d.sz2 }, DON_ASSETS.logo, DON_ASSETS.hero); }
-  var DON_CENTROS = "Consultá los centros de donación disponibles y horarios en:\n**https://fuhesa.org.ar/**";
   function donDatosHTML(d) {
     return '<div class="bi-form ing-form"><section class="bi-blq" aria-labelledby="dn-h-1"><div class="bi-blq-cab"><span class="bi-n" aria-hidden="true">1</span><h4 id="dn-h-1">Quién necesita donantes</h4></div>' +
       '<label class="nota" for="don-nombre" style="display:block;margin:0 0 4px">Nombre y apellido (va en negrita)</label><input class="campo" id="don-nombre" data-don-campo="nombre" value="' + esc(d.nombre) + '" placeholder="Benjamín Lionel Herrera" autocomplete="off" enterkeyhint="next">' +
@@ -6318,7 +6317,6 @@ function dSVG(d, logo, hero) {
       '<div class="ing-acc"><label class="nota" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-don-sing="1"' + (d.singular ? " checked" : "") + '> Hablarle a una sola persona («compartirte»)</label></div></section>' +
       '<section class="bi-blq" aria-labelledby="dn-h-2"><div class="bi-blq-cab"><span class="bi-n" aria-hidden="true">2</span><h4 id="dn-h-2">Dónde y cuándo donar</h4></div>' +
       fmtBarHTML("don-p2", "don", "don", "sz2", d) + '<textarea class="campo ing-pue" id="don-p2" data-fmt="don|don|p2|sz2" data-don-campo="p2" rows="4" placeholder="Pueden acercarse de lunes a sábados de 7:30 a 9:30h a Posta Espora (Av. Espora 645, Adrogué)." aria-label="Dónde y cuándo donar" autocomplete="off">' + esc(d.p2) + '</textarea>' +
-      '<div class="ing-acc"><button type="button" class="boton suave chico" data-act="don-centros">Poner «Consultá los centros» (FUHESA)</button></div>' +
       '<p class="nota" style="margin:6px 0 0">Enter corta el renglón. El texto se acomoda solo y la pieza crece si hace falta.</p></section></div>';
   }
   function donVistaHTML(d) {
@@ -6338,8 +6336,7 @@ function dSVG(d, logo, hero) {
   function donPrevRefrescar() { donRefrescar(); }
   function donAccion(act, b) {
     var d = donForm();
-    if (act === "don-centros") { d.p2 = DON_CENTROS; donGuardar(); pintarCuerpo("mesa"); }
-    else if (act === "don-bajar") donZipBajar();
+    if (act === "don-bajar") donZipBajar();
     else if (act === "don-video") donVideoBajar(b);
     else if (act === "don-bajar-img") { var dd = donForm(); plImgDe({ tiene: donTieneDatos(dd), base: donBase(), svg: function () { return donSVGde(dd); } }, b); }
     else return false;
