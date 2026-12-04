@@ -1588,6 +1588,8 @@ body:has(.ph-app) #c-mesa, body:has(.ph-split) #c-mesa { max-width: none; paddin
 .gr-aj span { font-size: 13px; font-weight: 600; margin-right: 6px; }
 .grad-ed .bi-prev { display: flex; justify-content: center; }
 .ext-ed #ext-prev { width: 100%; max-width: 430px; }
+.bi-tam { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 10px; }
+.bi-tam-t { font-size: 13px; font-weight: 700; }
 .fmt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
 .fmt-bar .fmt-b { min-width: 42px; }
 .fmt-sz { min-width: 62px; text-align: center; font-weight: 800; font-size: 14px; }
@@ -1764,7 +1766,17 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
   var BI_F = { med: ["Montserrat-Medium, Montserrat", 500, "Montserrat", 0.62], black: ["Montserrat-Black, Montserrat", 900, "Montserrat", 0.72], reg: ["Montserrat-Regular, Montserrat", 400, "Montserrat", 0.56], bold: ["Montserrat-Bold, Montserrat", 700, "Montserrat", 0.64], dosis: ["Dosis-Bold, Dosis", 700, "Dosis", 0.43], rob: ["Roboto-Regular, Roboto", 400, "Roboto", 0.47], robB: ["Roboto-Bold, Roboto", 700, "Roboto", 0.5] };
   var BI_LOGO_BB = { "somos-compromiso": [20.78, 39.4, 67.42, 30.06], "somos-coto": [25.99, 21.6, 56.91, 65.7] };
   var biQR = leerLocal("biQR", null), biT = null, biCtx = null, biFuentes = false, biFuentesOk = false, biAviso = "";
-  var biEst = { c: "verde", txt: "Entra con letra 10" }, biZonas = {}, biAltoMail = 0, biMinis = {}, biMiniK = "", biMiniT = null, biDrag = null, biRO = null, biROw = 0, biAltosMem = {};
+  var BI_TAM_DEF = 14, BI_TAM_MIN = 8, BI_TAM_MAX = 20, biTamUsado = 0;
+  function biTamA4(d) { var t = +(d && d.tamA4) || BI_TAM_DEF; return Math.min(BI_TAM_MAX, Math.max(BI_TAM_MIN, t)); }
+  function biTamNota() { var d = biForm(), t = biTamA4(d); return !biTamUsado ? "No entra ni con " + fmtNum(BI_TAM_MIN) + " pt: acortá algo." : biTamUsado < t ? "No entra con " + fmtNum(t) + " pt: va con " + fmtNum(biTamUsado) + " pt." : "Entra con " + fmtNum(t) + " pt."; }
+  function biTamHTML(d) {
+    var t = biTamA4(d), b = function (v, txt, aria) { return '<button type="button" class="boton suave chico" data-act="bi-tam" data-v="' + v + '" aria-label="' + aria + '">' + txt + '</button>'; };
+    return '<div class="bi-tam"><span class="bi-tam-t">Letra de Requisitos y Tareas en el A4</span><div class="fmt-bar" role="toolbar" aria-label="Letra de Requisitos y Tareas en el A4">' + b("menos", "A−", "Achicar la letra") +
+      '<span class="fmt-sz" aria-live="polite">' + fmtNum(t) + ' pt</span>' + b("mas", "A+", "Agrandar la letra") +
+      (+d.tamA4 && +d.tamA4 !== BI_TAM_DEF ? '<button type="button" class="boton suave chico" data-act="bi-tam" data-v="auto">Volver a ' + fmtNum(BI_TAM_DEF) + '</button>' : '') +
+      '</div><p class="nota" id="bi-tam-nota" style="margin:0">' + esc(biTamNota()) + ' Si no entra, se achica sola.</p></div>';
+  }
+  var biEst = { c: "verde", txt: "Entra con letra 14" }, biZonas = {}, biAltoMail = 0, biMinis = {}, biMiniK = "", biMiniT = null, biDrag = null, biRO = null, biROw = 0, biAltosMem = {};
   var BI_FS = !!(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"));
   function r2(n) { return Math.round(n * 100) / 100; }
   // el ejemplo es la pieza de Analista de RRHH, con fecha límite dentro de 8 días
@@ -2582,17 +2594,24 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
     var lastB = Math.min(235, (tl.length > 1 ? (n >= 3 ? 227.3 : 224.3) : 217.5) + Math.max(0, span - 36)), b1 = lastB - span;
     var tx = Math.max(40, Math.min(169.4, 322.3 - 18 - mw)), bx = tx - 16, by = b1 - 28.7, bb = 255.6, acy = (b1 - 10 + lastB + 3) / 2 - 1.8 - 17.1;
     // listas: primero se corre la columna a la izquierda, después se aprieta el espacio y por último se achica la letra
-    var lim = 577.3, base = { y0: 270.33, f: 31, t: 40, lp: 12, fs: 10, barR: 131.2, barT: 86.4 }, intentos = [], r = null, o = null;
-    [22, 21, 20].forEach(function (g) { [142.8, 120.8, 112.8, 95.8].forEach(function (x) { intentos.push({ x: x, g: g }); }); });
-    [19, 18, 17, 16].forEach(function (g) { intentos.push({ x: 95.8, g: g, t: 36 }); });
-    [[9.5, 11.5], [9, 11]].forEach(function (z) { [17, 16, 15].forEach(function (g) { intentos.push({ x: 95.8, g: g, t: 32, fs: z[0], lp: z[1], f: 28 }); }); });
+    // Requisitos y Tareas arrancan con la letra elegida (14 pt si no se eligió) y, si no entran, se baja de a medio punto hasta 8.
+    // En cada tamaño: primero se corre la columna a la izquierda, después se aprieta el espacio.
+    var lim = 577.3, tam = biTamA4(d), base = { y0: 270.33, t: 40, barR: 131.2, barT: 86.4 }, intentos = [], r = null, o = null;
+    for (var fs = tam; fs >= BI_TAM_MIN - 0.01; fs = Math.round((fs - 0.5) * 2) / 2) {
+      var dg = fs - 10, lp = Math.round(Math.max(fs + 2, fs * 1.2) * 10) / 10, z = { fs: fs, lp: lp, f: 21 + fs, bul: 3.4 * fs / 10 };
+      [22, 21, 20].forEach(function (g) { [142.8, 120.8, 112.8, 95.8].forEach(function (x) { intentos.push(Object.assign({ x: x, g: g + dg, aprieta: 0 }, z)); }); });
+      [19, 18, 17, 16].forEach(function (g) { intentos.push(Object.assign({ x: 95.8, g: g + dg, t: 36, aprieta: 1 }, z)); });
+      [17, 16, 15].forEach(function (g) { intentos.push(Object.assign({ x: 95.8, g: g + dg, t: 32, aprieta: 1 }, z, { f: 18 + fs })); });
+    }
     for (var i = 0; i < intentos.length; i++) { o = Object.assign({}, base, intentos[i]); o.ancho = 575 - o.x; r = biBloques(d, o); if (r.last <= lim) break; }
+    if (i >= intentos.length) i = intentos.length - 1;
     var pasa = r.last > lim, sobra = lim - r.last, usado = i;
+    if (!byn) biTamUsado = pasa ? 0 : o.fs;
     if (!pasa && sobra > 12 && r.n > 1) { var gaps = Math.max(1, r.n - r.bl.length), ext = sobra - 6; var dy0 = Math.min(12, ext * 0.25), dt = Math.min(20, ext * 0.2); o.y0 += dy0; o.t += dt; o.g += Math.max(0, Math.min(10, (lim - 6 - (r.last + dy0 + dt)) / gaps)); r = biBloques(d, o); if (r.last > lim) { o = Object.assign({}, base, intentos[i] || {}); o.ancho = 575 - o.x; r = biBloques(d, o); } }
     if (!byn) {
       biAviso = [pasa ? "En el A4 no entra todo: acortá algún requisito o tarea." : "", T.sobra ? "El título no entra en el A4 ni en 3 renglones: acortalo." : "", n && by < 150 ? "Horario y Lugar son largos: en el A4 la caja sube hasta el logo. Si podés, acortalos." : ""].filter(Boolean).join(" ");
       // semáforo: verde entra con letra 10; ámbar si tuvo que apretar el espacio o bajar la letra; rojo si no entra
-      biEst = pasa || T.sobra ? { c: "rojo", txt: "No entra: acortá algo" } : o.fs < 10 ? { c: "ambar", txt: "Entra con letra " + String(o.fs).replace(".", ",") } : usado >= 12 ? { c: "ambar", txt: "Entra apretando el espacio" } : n && by < 150 ? { c: "ambar", txt: "Entra, pero Horario y Lugar suben mucho" } : { c: "verde", txt: "Entra con letra 10" };
+      biEst = pasa || T.sobra ? { c: "rojo", txt: "No entra: acortá algo" } : o.aprieta ? { c: "ambar", txt: "Entra apretando el espacio" } : n && by < 150 ? { c: "ambar", txt: "Entra, pero Horario y Lugar suben mucho" } : { c: "verde", txt: "Entra con letra " + fmtNum(o.fs) };
     }
     var s = biCab(W, H, exp, d) + '<defs><clipPath id="bi-hoja"><rect width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#bi-hoja)">';
     s += '<g id="Fondo"><rect width="' + W + '" height="' + H + '" fill="#FFFFFF"/></g>';
@@ -2601,7 +2620,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
     s += n ? '<g id="Horario_y_lugar"><rect x="' + r2(bx) + '" y="' + r2(by) + '" width="' + r2(465.7 - bx) + '" height="' + r2(bb - by) + '" fill="' + (byn ? C.negro : C.osc) + '"/><rect x="' + r2(bx - 2.3) + '" y="' + r2(acy) + '" width="6.2" height="34.2" fill="#FFFFFF"/>' + fl.map(function (f, j) { return biMix(tx, b1 + sl[j], 14, "#FFFFFF", f.partes); }).join("") + '</g>' : '';
     s += '<g id="Cartel"><rect x="322.3" y="103.2" width="273.2" height="157.6" fill="' + (byn ? "#FFFFFF" : C.mor) + '"/>' + biTxt(336.5, 141.56, "med", 24.2, byn ? C.negro : "#FFFFFF", "ESTAMOS") + biTxt(336.8, 171.09, "black", 32.4, byn ? C.negro : "#FFFFFF", "BUSCANDO") + '<rect x="338.2" y="179.8" width="69.2" height="3.9" fill="' + (byn ? C.negro : "#FFFFFF") + '"/>' + tl.map(function (l, j) { return biTxt(336.6, tys[j], "dosis", ts, byn ? C.negro : "#E2E2E2", l); }).join("") + '</g>';
     s += '<g id="Panel"><rect x="0" y="241.4" width="' + W + '" height="370.7" fill="' + C.gr4 + '"/></g>';
-    s += biPintarBloques(r, { tx: 35.3, ts: 20, col: C.osc, bdy: 3.4, bw: 34.5, x: o.x, fs: o.fs, lp: o.lp, bul: 3.4, bc: "#0B0B0E" });
+    s += biPintarBloques(r, { tx: 35.3, ts: 20, col: C.osc, bdy: 3.4, bw: 34.5, x: o.x, fs: o.fs, lp: o.lp, bul: o.bul, bc: "#0B0B0E" });
     var rx = 320;
     if (fecha) { var fw = biMedir("Tenés tiempo hasta el ", "reg", 13) + biMedir(fecha, "black", 13); rx = 574.9 - fw - 22.4; s += '<g id="Fecha"><rect x="' + r2(rx) + '" y="598.9" width="' + r2(fw + 22.4) + '" height="28" fill="' + mor + '"/>' + biMix(rx + 11.2, 616.25, 13, "#FFFFFF", [["reg", "Tenés tiempo hasta el "], ["black", fecha]]) + '</g>'; }
     s += '<g id="Pie">' + (ref ? biTxt(20.2, 653.53, "reg", 11.9, C.pie4, "¿Te interesa la propuesta? Envianos tu CV con la referencia") + biMix(20.2, 667.81, 11.9, C.pie4, [["reg", "“"], ["bold", ref], ["reg", "” junto a tu número de legajo y puesto actual."]]) : biTxt(20.2, 653.53, "reg", 11.9, C.pie4, "¿Te interesa la propuesta? Envianos tu CV junto a tu") + biTxt(20.2, 667.81, "reg", 11.9, C.pie4, "número de legajo y puesto actual.")) + '<image x="20.1" y="685.9" width="31.1" height="31.1" xlink:href="' + BI_ICO + '"/>' + biTxt(59.3, 706.62, "bold", 13, C.osc, "OPORTUNIDADESLABORALES@COTO.COM.AR") + '</g>';
@@ -2993,7 +3012,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
         '<p class="nota bi-tit-nota" id="bi-tit-nota">' + esc(biTitNota(d)) + '</p><div class="bi-sug" id="bi-sug"' + (sug ? '' : ' hidden') + '>' + biSugHTML(sug) + '</div>' +
         '<div class="bi-dos"><label class="l">Lugar<input class="campo" id="bi-f-lugar" data-bi="lugar" value="' + esc(d.lugar) + '" autocomplete="off" placeholder="Casa Central"></label>' +
         '<div class="l bi-hor"><div class="bi-hor-cab"><label for="bi-f-horario">Horario</label>' + biChips(d.horario) + '</div><input class="campo" id="bi-f-horario" data-bi="horario" value="' + esc(d.horario) + '" autocomplete="off" placeholder="Ej.: Lunes a viernes de 8 a 16 hs."' + (biHorOtro(d.horario) ? '' : ' style="display:none"') + '></div></div>') +
-      lista("req", 2, "Requisitos") + lista("tar", 3, "Tareas") +
+      lista("req", 2, "Requisitos") + lista("tar", 3, "Tareas") + biTamHTML(d) +
       blq(4, "Cierre", '<div class="bi-dos"><label class="l">Fecha límite<input class="campo" type="date" id="bi-f-fecha" data-bi="fecha" value="' + esc(d.fecha) + '"></label><label class="l">Referencia<input class="campo" id="bi-f-ref" data-bi="ref" value="' + esc(d.ref) + '" autocomplete="off" placeholder="AnalistaCalidad"></label></div>' +
         '<p class="nota" style="margin:0">La referencia va en el pie del A4 y en el nombre de los archivos.</p>' + biQRFila("bi-qr")) +
       '</div>';
@@ -3003,7 +3022,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
     return '<div class="bi-ver"><div class="bi-vcab"><div class="bi-pzs" role="group" aria-label="Pieza que se ve grande">' +
       [["mail", "Mailing"], ["a4", "A4 color"], ["byn", "A4 ByN"]].map(function (p) { return '<button type="button" class="bi-pill" data-act="bi-vista" data-v="' + p[0] + '" aria-pressed="' + (v === p[0]) + '">' + (p[0] === "mail" ? '' : '<span class="bi-punto ' + biEst.c + '" id="bi-dot-' + p[0] + '" aria-hidden="true"></span>') + p[1] + '</button>'; }).join("") + '</div>' +
       '<button type="button" class="boton suave chico bi-corr" data-act="bi-corregir" aria-pressed="' + !!S.biCorregir + '">' + BI_LAPIZ + 'Corregir sobre la pieza</button></div>' +
-      '<p class="nota bi-vnota">' + (S.biCorregir ? 'Tocá lo que quieras cambiar en la pieza; el cambio vuelve solo a los datos.' : 'Verde: entra como está. Ámbar: tuve que apretar el espacio o bajar la letra. Rojo: no entra, hay que sacar texto.') + '</p>' +
+      '<p class="nota bi-vnota">' + (S.biCorregir ? 'Tocá lo que quieras cambiar en la pieza; el cambio vuelve solo a los datos.' : 'Verde: entra (si hace falta, con la letra achicada sola). Ámbar: tuve que apretar el espacio. Rojo: no entra, hay que sacar texto.') + '</p>' +
       '<p id="bi-aviso" class="bi-aviso"' + (biAviso ? '' : ' hidden') + '>' + esc(biAviso) + '</p>' +
       '<div class="bi-prev-cab"><h4>' + nomV + '</h4><span class="bi-pz-e" id="bi-est-' + v + '">' + biEstHTML(v) + '</span></div>' +
       '<div class="bi-prev bi-' + v + (S.biCorregir ? ' corrigiendo' : '') + '"><div class="bi-lienzo" id="bi-lienzo" style="' + biLienzoEstilo(Z) + '"><div id="bi-prev" class="bi-svg">' + svg + '</div>' +
@@ -3021,6 +3040,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
     var c = "bi-punto " + biEst.c;
     ["bi-sw-dot", "bi-dot-a4", "bi-dot-byn"].forEach(function (id) { var e = document.getElementById(id); if (e) e.className = c; });
     var me = document.getElementById("bi-mini-est"); if (me) me.innerHTML = '<span class="' + c + '" aria-hidden="true"></span>' + esc(biEst.txt);
+    var tn = document.getElementById("bi-tam-nota"); if (tn) tn.textContent = biTamNota() + " Si no entra, se achica sola.";
   }
   function plEnEditor() { var p = biPaso(); return p === "datos" || p === "vista"; }
   function cuerpoPlantillas() {
@@ -5159,6 +5179,11 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     else if (act === "bi-sumar") { var bl = biForm()[b.dataset.l]; bl.push(""); biRepintar(b.dataset.l, bl.length - 1, false); }
     else if (act === "bi-quitar") { var bq = biForm()[b.dataset.l], bqi = +b.dataset.i, bqt = bq[bqi]; bq.splice(bqi, 1); if (!bq.length) bq.push(""); biGuardar(); pintarCuerpo("mesa"); if (String(bqt || "").trim()) { var bqk = b.dataset.l; avisarAccion("Renglón quitado.", "Deshacer", function () { var l2 = biForm()[bqk]; if (l2.length === 1 && !l2[0]) l2[0] = bqt; else l2.splice(Math.min(bqi, l2.length), 0, bqt); biGuardar(); pintarCuerpo("mesa"); }); } }
     else if (act === "bi-vista") { biVista(b.dataset.v); }
+    else if (act === "bi-tam") {
+      var dt = biForm(), tt = biTamA4(dt);
+      if (b.dataset.v === "auto") tt = BI_TAM_DEF; else tt = Math.min(BI_TAM_MAX, Math.max(BI_TAM_MIN, Math.round((tt + (b.dataset.v === "mas" ? 0.5 : -0.5)) * 2) / 2));
+      dt.tamA4 = tt === BI_TAM_DEF ? 0 : tt; S.plGesto = Date.now(); plMarcar(); biGuardar(); pintarCuerpo("mesa");
+    }
     else if (act === "bi-paso") { biIrPaso(b.dataset.v); }
     else if (act === "bi-nueva") { biReemplazar({ titulo: "", lugar: "", horario: "", req: [""], tar: [""], fecha: "", ref: "" }, "Búsqueda nueva, vacía.", null); biIrPaso("datos"); setTimeout(function () { var q = document.getElementById("bi-f-titulo"); if (q) q.focus(); }, 40); }
     else if (act === "bi-con-ejemplo") { biReemplazar(biEjemplo(), "Cargué el ejemplo."); biIrPaso("datos"); }
