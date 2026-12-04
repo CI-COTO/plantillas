@@ -7119,7 +7119,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   }
   function plNombreHTML() {
     return '<div class="ph-split"><div class="ph-lado"><div class="ph-marca"><i></i>Plantillas</div><div><h2 class="ph-gr">Armá tus piezas</h2><div class="ph-chips"><span>Búsqueda interna</span><span>Ingresos</span></div></div></div>' +
-      '<div class="ph-form"><div class="ph-caja"><h1>¿Cómo te llamás?</h1><p>Es la primera vez que entrás. Jony ve tu nombre en cada plantilla que mandás. Queda guardado en este navegador.</p>' +
+      '<div class="ph-form"><div class="ph-caja"><h1>¿Cómo te llamás?</h1><p>Es la primera vez que entrás. Con tu nombre se guardan tus borradores y archivados: escribilo igual en otra compu y los vas a encontrar. Jony también lo ve en cada plantilla que le mandás.</p>' +
       '<label for="ph-nom">Tu nombre</label><input class="ph-in" id="ph-nom" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go"><button type="button" class="ph-btn" data-act="pl-nombre-ok">Entrar</button></div></div></div>';
   }
   function plNombreOk() {
@@ -7127,6 +7127,103 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     guardarLocal("miNombre", n.slice(0, 40)); plComoRefrescar(); biIrPaso("inicio");
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.id === "ph-nom") { e.preventDefault(); plNombreOk(); } });
+  // ===== Usuarios en la nube (sin login, solo con el nombre). Borradores, Archivados y Mis envíos de cada persona se guardan en el
+  // Firestore de plantillasform (usuarios/{clave}/{borradores|archivados|envios}/{id}), así se recuperan desde cualquier compu escribiendo
+  // el mismo nombre. El navegador sigue siendo la copia de trabajo: cada cambio se sube a los pocos segundos y al abrir la página (o volver
+  // a la pestaña) se traen los cambios hechos en otra compu. Sin contraseña: quien escriba el mismo nombre ve y cambia lo de esa persona.
+  var NUBE_COLS = { borradores: { max: BOR_MAX }, archivados: { max: 120 }, envios: { max: 30, k: "enviados" } }, NUBE_TOPE = 900000;
+  var nubeQuieto = false, nubeT = null, nubeAndando = false, nubeOtraVez = false, nubeAvisado = false;
+  function nubeClave(n) { return sinAcento(String(n || "").trim()).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
+  function nubeLlaveLocal(col) { return NUBE_COLS[col].k || col; }
+  function nubeLeer(col) { var l = leerLocal(nubeLlaveLocal(col), []); return Array.isArray(l) ? l.filter(function (x) { return x && x.id; }) : []; }
+  function nubeEscribir(col, l) { nubeQuieto = true; try { guardarLocal(nubeLlaveLocal(col), l.slice(0, NUBE_COLS[col].max)); } finally { nubeQuieto = false; } }
+  function nubeCuando(x) { return String(x.u || x.f || ""); }
+  function nubeURL(ruta) { return "https://firestore.googleapis.com/v1/projects/" + FB.projectId + "/databases/(default)/documents/" + ruta; }
+  function nubePedir(metodo, ruta, cuerpo, q) {
+    return fetch(nubeURL(ruta) + "?" + (q ? q + "&" : "") + "key=" + encodeURIComponent(FB.apiKey), { method: metodo, headers: cuerpo ? { "Content-Type": "application/json" } : {}, body: cuerpo ? JSON.stringify(cuerpo) : undefined }).then(function (r) {
+      if (r.ok || (metodo === "DELETE" && r.status === 404)) return r.status === 204 ? {} : r.json().catch(function () { return {}; });
+      throw new Error(r.status);
+    });
+  }
+  function nubeTraer(u, col) {
+    var out = {};
+    function pagina(tok) {
+      return nubePedir("GET", "usuarios/" + u + "/" + col, null, "pageSize=300" + (tok ? "&pageToken=" + encodeURIComponent(tok) : "")).then(function (j) {
+        (j.documents || []).forEach(function (d) { try { var x = JSON.parse(d.fields.json.stringValue); if (x && x.id) out[x.id] = x; } catch (e) {} });
+        return j.nextPageToken ? pagina(j.nextPageToken) : out;
+      });
+    }
+    return pagina("");
+  }
+  // lo que sube: si una pieza pesa demasiado para un documento, va sin el QR
+  function nubeJSON(x) { var s = JSON.stringify(x); if (s.length > NUBE_TOPE && x.qr) s = JSON.stringify(Object.assign({}, x, { qr: null })); return s.length > NUBE_TOPE ? null : s; }
+  function nubeSubirUno(u, col, x) { var s = nubeJSON(x); if (!s) return Promise.resolve(false); return nubePedir("PATCH", "usuarios/" + u + "/" + col + "/" + encodeURIComponent(x.id), { fields: { json: { stringValue: s }, u: { stringValue: new Date().toISOString() } } }).then(function () { return true; }); }
+  function nubeBorrarUno(u, col, id) { return nubePedir("DELETE", "usuarios/" + u + "/" + col + "/" + encodeURIComponent(id)); }
+  // «hechos»: lo último que quedó igual en la nube y en el navegador (id -> huella), para saber qué se agregó, cambió o borró de cada lado
+  function nubeHechos() { var h = leerLocal("nubeHechos", {}); return h && typeof h === "object" ? h : {}; }
+  function nubeFallo() { if (!nubeAvisado) { nubeAvisado = true; avisar("No pude guardar en la nube: tus cosas quedan en este navegador y lo vuelvo a intentar solo."); } }
+  // sincroniza las tres listas del usuario actual: trae, junta, sube y borra lo que corresponda
+  function nubeSincronizar() {
+    var u = nubeClave(plMiNombre()); if (!u) return Promise.resolve();
+    if (nubeAndando) { nubeOtraVez = true; return Promise.resolve(); }
+    nubeAndando = true;
+    var dueno = leerLocal("nubeUsuario", ""), hechos = dueno === u ? nubeHechos() : {}, cambio = false;
+    return Promise.all(Object.keys(NUBE_COLS).map(function (col) { return nubeTraer(u, col).then(function (R) { return { col: col, R: R }; }); })).then(function (res) {
+      var tareas = [], nuevos = {};
+      res.forEach(function (o) {
+        var col = o.col, R = o.R, H = hechos[col] || {}, L = nubeLeer(col), fin = [], vistos = {};
+        L.forEach(function (x) {
+          vistos[x.id] = 1; var r = R[x.id];
+          if (r) { if (nubeCuando(r) > nubeCuando(x) && borHash(r) !== borHash(x)) { fin.push(r); cambio = true; } else fin.push(x); }
+          else if (H[x.id]) cambio = true;                      // estaba en la nube y otra compu lo borró
+          else fin.push(x);                                     // nuevo en este navegador
+        });
+        Object.keys(R).forEach(function (id) {
+          if (vistos[id]) return;
+          if (H[id]) tareas.push(nubeBorrarUno(u, col, id));   // se borró en este navegador
+          else { fin.push(R[id]); cambio = true; }             // nuevo desde otra compu
+        });
+        fin.sort(function (a, b) { return nubeCuando(b).localeCompare(nubeCuando(a)); });
+        fin = fin.slice(0, NUBE_COLS[col].max);
+        nubeEscribir(col, fin);
+        var N = {};
+        fin.forEach(function (x) { N[x.id] = borHash(x); if (!R[x.id] || borHash(R[x.id]) !== N[x.id]) tareas.push(nubeSubirUno(u, col, x)); });
+        nuevos[col] = N;
+      });
+      return Promise.all(tareas).then(function () { guardarLocal("nubeHechos", nuevos); guardarLocal("nubeUsuario", u); });
+    }).then(function () {
+      if (cambio && !plEnEditor()) pintarCuerpo("mesa");
+    }, nubeFallo).then(function () { nubeAndando = false; if (nubeOtraVez) { nubeOtraVez = false; nubeProgramar(); } });
+  }
+  function nubeProgramar() { clearTimeout(nubeT); nubeT = setTimeout(nubeSincronizar, 2000); }
+  // al cambiar de nombre: lo de la persona anterior queda guardado aparte en este navegador y se trae lo de la nueva
+  function nubeCambioDeUsuario(viejo, nuevo) {
+    var a = nubeClave(viejo), b = nubeClave(nuevo); if (a === b) return;
+    var dueno = leerLocal("nubeUsuario", "");
+    if (dueno && dueno === a) {
+      var foto = {}; Object.keys(NUBE_COLS).forEach(function (col) { foto[col] = nubeLeer(col); });
+      guardarLocal("nubeLocal." + a, { listas: foto, hechos: nubeHechos() });
+      var prev = leerLocal("nubeLocal." + b, null);
+      Object.keys(NUBE_COLS).forEach(function (col) { nubeEscribir(col, prev && prev.listas && prev.listas[col] || []); });
+      guardarLocal("nubeHechos", prev && prev.hechos || {}); guardarLocal("nubeUsuario", b);
+    }
+    // si nunca se asoció a nadie, lo que hay en el navegador se suma a esta persona
+    nubeSincronizar();
+  }
+  (function () {
+    var s0 = Storage.prototype.setItem, ESC = { "gastlyos.borradores": 1, "gastlyos.archivados": 1, "gastlyos.enviados": 1 };
+    Storage.prototype.setItem = function (k, v) {
+      var viejo = k === "gastlyos.miNombre" ? leerLocal("miNombre", "") : null;
+      var r = s0.apply(this, arguments);
+      if (this === window.localStorage) {
+        if (ESC[k] && !nubeQuieto) nubeProgramar();
+        if (viejo !== null) { var nuevo = leerLocal("miNombre", ""); if (nubeClave(viejo) !== nubeClave(nuevo)) setTimeout(function () { nubeCambioDeUsuario(viejo, nuevo); }, 0); }
+      }
+      return r;
+    };
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nubeSincronizar(); });
+    setTimeout(nubeSincronizar, 1200);
+  })();
   function plShell(activo, contenido) {
     var nb = plBorItems().length, ne = plEnviados().length, nr = arcLista().length, nom = plMiNombre(), mini = plMenuMini();
     function nav(v, t, ic, cnt) { return '<button type="button" class="ph-nav' + (cnt ? ' con' : '') + '" data-act="pl-ir" data-v="' + v + '" data-tip="' + t + (cnt === null ? '' : ' · ' + cnt) + '" aria-label="' + t + (cnt === null ? '' : ', ' + cnt) + '"' + (activo === v ? ' aria-current="page"' : '') + '>' + ic + '<span class="lbl">' + t + '</span>' + (cnt === null ? '' : '<span class="cnt">' + cnt + '</span>') + '</button>'; }
