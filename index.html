@@ -5323,15 +5323,22 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
             if (a2) o.push("/" + a2 + " gs"); o.push(Mi.map(bn).join(" ") + " cm /" + im.n + " Do"); o.push("Q");
           }
           else if (it.k === "txt") {
-            var MT = biMul(F, it.M), fAct = "", cAct = "", aAct = "", hay = false;
+            // los tramos seguidos con el mismo estilo van en un solo Tj: si no, Illustrator separa cada palabra en un texto aparte
+            var MT = biMul(F, it.M), fAct = "", cAct = "", aAct = "", hay = false, pend = "";
+            var suelta = function () { if (pend) { o.push("(" + biPdfStr(pend) + ") Tj"); pend = ""; } };
             it.runs.forEach(function (r) {
               if (!r.t) return; if (!hay) { o.push("BT"); hay = true; }
-              var fk = "/" + fuente(r.st) + " " + bn(r.st.tam) + " Tf"; if (fk !== fAct) { o.push(fk); fAct = fk; }
-              var vis = r.col && r.a > 0.001, ck = vis ? biRG(r.col) + " rg" : "3 Tr"; if (ck !== cAct) { if (cAct === "3 Tr") o.push("0 Tr"); o.push(ck); cAct = ck; }
-              var ak = vis && r.a < 0.999 ? gs(r.a) : vis && aAct ? gs(1) : ""; if (ak && ak !== aAct) { o.push("/" + ak + " gs"); aAct = ak; }
+              var fk = "/" + fuente(r.st) + " " + bn(r.st.tam) + " Tf", vis = r.col && r.a > 0.001, ck = vis ? biRG(r.col) + " rg" : "3 Tr";
+              var ak = vis && r.a < 0.999 ? gs(r.a) : vis && aAct ? gs(1) : "";
+              if (r.sigue && pend && fk === fAct && ck === cAct && (!ak || ak === aAct)) { pend += r.t; return; }
+              suelta();
+              if (fk !== fAct) { o.push(fk); fAct = fk; }
+              if (ck !== cAct) { if (cAct === "3 Tr") o.push("0 Tr"); o.push(ck); cAct = ck; }
+              if (ak && ak !== aAct) { o.push("/" + ak + " gs"); aAct = ak; }
               if (!r.sigue) o.push(biMul(MT, [1, 0, 0, -1, r.x, r.y]).map(bn).join(" ") + " Tm");
-              o.push("(" + biPdfStr(r.t) + ") Tj");
+              pend = r.t;
             });
+            suelta();
             if (hay) o.push("ET");
           }
         });
