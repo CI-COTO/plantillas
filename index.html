@@ -4738,7 +4738,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   document.addEventListener("mousedown", function (e) { var b = e.target && e.target.closest && e.target.closest(".fmt-bar button"); if (b) e.preventDefault(); });
 
   // ===== v19 Archivados (pedido de Jony, 3/12): reemplaza al Repositorio.
-  // Reglas: si bajás el .zip, la pieza queda en Archivados (y sale de Borradores). Si guardás sin haberla bajado, va a Borradores.
+  // Reglas: si bajás el .zip o solo la imagen (.png/.jpg), la pieza queda en Archivados (y sale de Borradores). Si guardás sin haberla bajado, va a Borradores.
   // Si la mandás a Jony, va a Envíos (si además la bajaste, figura en los dos). Cada pieza archivada cuenta modificaciones (cada guardado o
   // descarga con cambios), descargas y fecha de creación. «arcCur» recuerda qué pieza archivada está abierta en cada plantilla.
   function arcLista() {
@@ -4790,7 +4790,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   avisar = function (txt) { if (S.arcRecien && /^(Bajé|Guardado) /.test(String(txt))) { S.arcRecien = null; txt = String(txt).replace(/\.?$/, ".") + " Quedó en Archivados."; } return _av0.call(this, txt); };
   (function () {
     var s0 = downloadsNS.save;
-    downloadsNS.save = function (o) { return s0.apply(this, arguments).then(function (r) { try { if (/\.zip$/i.test(String(o && o.filename || ""))) arcDescargada(String(o.filename)); } catch (e) {} return r; }); };
+    downloadsNS.save = function (o) { return s0.apply(this, arguments).then(function (r) { try { if (/\.(zip|png|jpe?g)$/i.test(String(o && o.filename || ""))) arcDescargada(String(o.filename)); } catch (e) {} return r; }); };
   })();
   // Guardar: si la pieza ya se bajó, se guarda en Archivados; si no, en Borradores
   var _plGA0 = plGuardarAhora;
