@@ -1611,7 +1611,9 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
    y sin cortes de línea mientras la columna se ensancha */
 @media (min-width: 821px) {
   .ph-side, .ph-app.plegado .ph-side { padding: 22px 15px; }
-  .ph-side { overflow: hidden; }
+  /* la columna ocupa el alto de la ventana y queda fija al bajar: la tarjeta del nombre siempre a la vista;
+     si las opciones no entran, la columna tiene su propio desplazamiento */
+  .ph-side { position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-x: hidden; overflow-y: auto; }
   .ph-app.plegado .ph-side { overflow: visible; }
   .ph-nav { padding: 0 12px; }
   .ph-cab { min-height: 46px; align-items: center; }
