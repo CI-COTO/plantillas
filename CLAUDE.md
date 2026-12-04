@@ -27,7 +27,12 @@ match /usuarios/{usuario}/{lista}/{id} {
 - **Enviar a Jony**: manda la pieza al Firestore del proyecto `plantillasform` (la clave de la API es pública a propósito: solo sirve para mandar). Jony ve los envíos entrando con su usuario.
 - **Bajar el .zip**: `.ai` (un PDF por dentro que arma la app), la imagen y la carpeta Links. **Bajar el .png / .jpg**: solo la imagen de la pieza. Las dos descargas dejan la pieza en Archivados.
 - **Donantes → Video para Sucursal (.mp4)**: video vertical de 1080 × 1920, 20 s, H.264, como los ejemplos de Rocío (corazón, los dos párrafos y el logo con los anillos que giran). Se dibuja cuadro por cuadro en un canvas y se codifica con WebCodecs (Chrome o Edge); el .mp4 lo arma la librería mp4-muxer 5.2.2 (MIT), que va incluida en `index.html` para no depender de internet.
+- **Logo oficial**: `logos/somos-coto-rojo.svg` (Somos COTO en rojo `#E64535`, 13 trazos; la T es un polígono). Es el original que pasó Jony: usarlo como fuente para cualquier exportación nueva del logo (por ejemplo el `.ai` con cajas de texto).
 - El menú lateral tiene un acceso a Carteleras (https://ci-coto.github.io/carteleras/), la app hermana. No comparten datos.
 
 ## Pendiente
-- **`.ai` con cajas de texto de párrafo**: hoy, al abrirlo en Illustrator, el texto queda partido en pedazos (a veces una palabra por objeto). Opción propuesta: sumar al `.zip` un script de Illustrator (`.jsx`) que rearme los textos como cajas de párrafo. Falta definir si a Rocío le sirve correr un script y en qué plantilla se vio el problema.
+- **`.ai` con cajas de texto de párrafo** (en evaluación, todavía no aplicar a la web):
+  - Ya resuelto: el `.ai` actual (PDF) junta cada renglón en un solo texto (antes Illustrator separaba cada palabra).
+  - Probado con éxito en Illustrator (Sueldos): escribir el `.ai` en el **formato clásico de Illustrator 8** (PostScript en texto, `%%Creator: Adobe Illustrator(R) 8.0`, `%AI5_FileFormat 4.0`). Abre con **cajas de texto de área** (`1 To` + trazado del área), negrita mezclada, acentos (vector de codificación en `TZ`), colores RGB (`r g b Xa`), logo agrupado (`u`/`U`, trazados compuestos `*u`/`*U`) y foto incrustada (`%AI5_BeginRaster`, matriz `[s 0 0 s x yArriba]` con `%%BeginBinary` y datos hex sin `%`). Illustrator pide «Actualizar texto heredado» al abrir.
+  - Descartado: `.ai` híbrido (PDF + copia clásica en `AIPrivateData`): Illustrator ignora la copia de adentro.
+  - Falta probar: transparencia (la caja blanca semitransparente del título de Sueldos) y esquinas redondeadas (recorte).
