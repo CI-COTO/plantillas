@@ -945,6 +945,8 @@ canvas[data-agua] { image-rendering: pixelated; image-rendering: crisp-edges; wi
 .bi-tk-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bi-tk-t b { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .bi-tk-t span { font-size: 11px; font-weight: 600; color: var(--suave); }
+.env-msj { display: block; margin-top: 4px; font-size: 12.5px; font-style: italic; color: var(--tinta, inherit); white-space: pre-wrap; overflow-wrap: anywhere; }
+.env-msj::before { content: "💬 «"; font-style: normal; } .env-msj::after { content: "»"; }
 .bi-tk-t em { font-style: normal; color: var(--acento); }
 .bi-tk .chip, .bi-tk .boton { flex: 0 0 auto; }
 .bi-ed .bi-cab h3 { flex: 1 1 auto; }
@@ -5499,8 +5501,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function envCargar(forzar) {
     if (envCargando || !envSes) return; if (envLista && !forzar) return;
     envCargando = true; envMsg = "";
-    envAPI("/envios?pageSize=100").then(function (j) {
-      envLista = (j.documents || []).map(function (d) { var f = d.fields || {}; return { id: d.name.split("/").pop(), tipo: envS(f, "tipo"), titulo: envS(f, "titulo"), nombre: envS(f, "nombre"), fecha: envS(f, "fecha"), de: envS(f, "de"), partes: envS(f, "partes"), datos: envS(f, "datos") }; })
+    // Firestore devuelve de a 100 y del más viejo al más nuevo: se traen todas las páginas y después se ordena
+    var docs = [];
+    (function pagina(tok) {
+      return envAPI("/envios?pageSize=100" + (tok ? "&pageToken=" + encodeURIComponent(tok) : "")).then(function (j) { docs = docs.concat(j.documents || []); return j.nextPageToken ? pagina(j.nextPageToken) : null; });
+    })(null).then(function () {
+      envLista = docs.map(function (d) { var f = d.fields || {}; return { id: d.name.split("/").pop(), tipo: envS(f, "tipo"), titulo: envS(f, "titulo"), nombre: envS(f, "nombre"), fecha: envS(f, "fecha"), de: envS(f, "de"), partes: envS(f, "partes"), datos: envS(f, "datos"), mensaje: envS(f, "mensaje") }; })
         .sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
     }).catch(function (e) { envMsg = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "No pude conectarme a Firebase desde acá." : /sin sesión/.test(e.message) ? "" : "No pude leer los envíos (" + e.message + ")."; envLista = envLista || []; })
       .then(function () { envCargando = false; if (biPaso() === "envios") pintarCuerpo("mesa"); });
@@ -5528,7 +5534,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var vistos = leerLocal("envVistos", {});
     return h + envLista.map(function (x) {
       var f = x.fecha ? new Date(x.fecha) : null, cuando = f && !isNaN(f) ? f.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "", conf = envBorrar === x.id;
-      return '<div class="bi-tk env-tk"><div class="bi-tk-t"><b>' + esc(x.titulo || x.nombre || "Sin título") + '</b><span>' + esc([gradPlNombre(x.tipo), x.de, cuando].filter(Boolean).join(" · ")) + (vistos[x.id] ? ' · <em>ya abierto</em>' : '') + '</span></div>' +
+      return '<div class="bi-tk env-tk"><div class="bi-tk-t"><b>' + esc(x.titulo || x.nombre || "Sin título") + '</b><span>' + esc([gradPlNombre(x.tipo), x.de, cuando].filter(Boolean).join(" · ")) + (vistos[x.id] ? ' · <em>ya abierto</em>' : '') + '</span>' + (x.mensaje ? '<q class="env-msj">' + esc(x.mensaje) + '</q>' : '') + '</div>' +
         '<button type="button" class="boton chico' + (vistos[x.id] ? ' suave' : '') + '" data-act="bi-env-abrir" data-id="' + esc(x.id) + '"' + (envAbriendo ? ' disabled' : '') + '>' + (envAbriendo === x.id ? 'Abriendo…' : 'Abrir') + '</button>' +
         (conf ? '<button type="button" class="boton chico peligro" data-act="bi-env-borrar" data-id="' + esc(x.id) + '">Sí, descartar</button>' : '<button type="button" class="boton suave chico" data-act="bi-env-borrar" data-id="' + esc(x.id) + '" aria-label="Descartar">Descartar</button>') + '</div>';
     }).join("") + '</section>';
