@@ -5193,6 +5193,32 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   function biMedirSt(t, st) { try { if (!biCtx) biCtx = document.createElement("canvas").getContext("2d"); biCtx.font = biFuenteCSS(st, 100); return biCtx.measureText(t).width * st.tam / 100; } catch (e) { return t.length * st.tam * 0.55; } }
   // lee el SVG de una pieza y lo deja como una lista de cosas para dibujar en orden (la usan el .ai y las imágenes)
   var BI_NO = /^(defs|clipPath|mask|pattern|marker|symbol|title|desc|metadata|style|script|linearGradient|radialGradient|filter|foreignObject)$/;
+  // sombras de los filtros SVG (feDropShadow, o feGaussianBlur + feOffset sobre SourceAlpha): se arman como una imagen
+  // con transparencia debajo de la forma, así salen igual en el .png y en el .ai
+  function biSombraDe(fe) {
+    if (!fe || fe.localName !== "filter") return null;
+    var num = function (e, a, d) { var v = e && parseFloat(e.getAttribute(a)); return isNaN(v) ? d : v; }, ds = fe.querySelector("feDropShadow");
+    if (ds) return { s: num(ds, "stdDeviation", 2), dx: num(ds, "dx", 2), dy: num(ds, "dy", 2), col: biColor(ds.getAttribute("flood-color") || "#000") || [0, 0, 0], a: num(ds, "flood-opacity", 1) };
+    var bl = fe.querySelector("feGaussianBlur"), of = fe.querySelector("feOffset"), fa = fe.querySelector("feFuncA"), fl = fe.querySelector("feFlood");
+    if (!bl && !of) return null;
+    var a = fa && fa.getAttribute("type") === "linear" ? num(fa, "slope", 1) : 1;
+    return { s: num(bl, "stdDeviation", 0), dx: num(of, "dx", 0), dy: num(of, "dy", 0), col: fl ? biColor(fl.getAttribute("flood-color") || "#000") || [0, 0, 0] : [0, 0, 0], a: a * (fl ? num(fl, "flood-opacity", 1) : 1) };
+  }
+  function biSombraImg(segs, M, sh, alfa) {
+    var xs = [], ys = [];
+    segs.forEach(function (g) { for (var i = 1; i + 1 < g.length; i += 2) { xs.push(g[i]); ys.push(g[i + 1]); } });
+    if (!xs.length || !(sh.a * alfa > 0.001)) return null;
+    var m = 3 * sh.s + 1, x0 = Math.min.apply(null, xs) + Math.min(0, sh.dx) - m, y0 = Math.min.apply(null, ys) + Math.min(0, sh.dy) - m;
+    var w = Math.max.apply(null, xs) + Math.max(0, sh.dx) + m - x0, h = Math.max.apply(null, ys) + Math.max(0, sh.dy) + m - y0;
+    var k = Math.min(3, 2400 / Math.max(w, h)), cw = Math.max(1, Math.ceil(w * k)), chh = Math.max(1, Math.ceil(h * k)), lejos = cw + 50;
+    try {
+      var c = document.createElement("canvas"); c.width = cw; c.height = chh; var x = c.getContext("2d"), p = new Path2D();
+      biPath2D(p, segs, [k, 0, 0, k, -x0 * k + lejos, -y0 * k]);
+      x.shadowColor = "rgba(" + sh.col.map(function (v) { return Math.round(v * 255); }).join(",") + "," + Math.min(1, sh.a * alfa) + ")";
+      x.shadowBlur = 2 * sh.s * k; x.shadowOffsetX = sh.dx * k - lejos; x.shadowOffsetY = sh.dy * k; x.fillStyle = "#000"; x.fill(p);
+      return { k: "img", href: c.toDataURL("image/png"), x: x0, y: y0, w: w, h: h, par: "none", M: M, a: 1, sombra: true };
+    } catch (e) { return null; }
+  }
   function biLeerSVG(svg) {
     var doc = new DOMParser().parseFromString(svg, "image/svg+xml"), root = doc.documentElement, ids = {}, lista = [];
     if (!root || root.localName !== "svg" || doc.getElementsByTagName("parsererror").length) throw new Error("svg");
@@ -5256,6 +5282,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       else if (tag === "text") lista.push(texto(el, M, s));
       else if (s.ver) {
         var g = biGeom(el), col = biColor(s.fill), tc = biColor(s.trazo);
+        var fr = /url\(\s*['"]?#([^'")\s]+)/.exec(el.getAttribute("filter") || ""), sh = fr && biSombraDe(ids[fr[1]]), si = g && sh && col && biSombraImg(g, M, sh, s.opG * s.op * s.fop);
+        if (si) lista.push(si);
         if (g && col && tag !== "line" && tag !== "polyline") lista.push({ k: "fill", segs: g, M: M, col: col, a: s.opG * s.op * s.fop, eo: s.rule === "evenodd" });
         // el contorno (stroke) va después del relleno, como lo pinta SVG: por ejemplo los arcos alrededor de la foto de Graduados y Nacimientos
         if (g && tc && s.tw > 0) lista.push({ k: "trazo", segs: g, M: M, col: tc, a: s.opG * s.op * s.top, w: s.tw, cap: s.cap, join: s.join });
