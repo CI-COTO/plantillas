@@ -945,6 +945,7 @@ canvas[data-agua] { image-rendering: pixelated; image-rendering: crisp-edges; wi
 .bi-tk-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bi-tk-t b { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .bi-tk-t span { font-size: 11px; font-weight: 600; color: var(--suave); }
+.env-nuevo { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--acento, #E8473A); padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
 .env-msj { display: block; margin-top: 4px; font-size: 12.5px; font-style: italic; color: var(--tinta, inherit); white-space: pre-wrap; overflow-wrap: anywhere; }
 .env-msj::before { content: "💬 «"; font-style: normal; } .env-msj::after { content: "»"; }
 .bi-tk-t em { font-style: normal; color: var(--acento); }
@@ -4745,7 +4746,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   // La búsqueda puede ir unida a una tarea de búsqueda interna: se abre desde la tarea y se guarda en ella (campo bi) =====
   function biPaso() { if (!S.biPaso) { var p = leerLocal("biPaso", ""); S.biPaso = p === "datos" || p === "vista" ? p : "inicio"; } return S.biPaso; }
   function biIrPaso(p) {
-    if (p !== "datos" && p !== "vista" && p !== "inicio" && p !== "envios" && p !== "borradores" && p !== "repositorio") p = "elegir";
+    if (p !== "datos" && p !== "vista" && p !== "inicio" && p !== "envios" && p !== "recibidos" && p !== "borradores" && p !== "repositorio") p = "elegir";
     if (p !== "datos" && p !== "vista" && biTkT) biTareaGuardarYa(); if (p !== "datos" && p !== "vista" && ingTkT) ingTareaGuardarYa(); S.ingFoto = null;
     S.biPaso = p; guardarLocal("biPaso", p); S.biPop = null;
     pintarCuerpo("mesa"); var cm = document.getElementById("c-mesa"); if (cm) cm.scrollTop = 0;
@@ -4957,6 +4958,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var pp = biPaso();
     if (pp === "inicio") return plInicioHTML();
     if (pp === "envios") return plEnviosHTML();
+    if (pp === "recibidos") return plRecibidosHTML();
     if (pp === "borradores") return plBorradoresHTML();
     if (pp === "repositorio") return plRepoHTML();
     if (plEnEditor() && EXT[plantillaSel()]) return extEditorHTML(plantillaSel());
@@ -5530,7 +5532,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       envLista = docs.map(function (d) { var f = d.fields || {}; return { id: d.name.split("/").pop(), tipo: envS(f, "tipo"), titulo: envS(f, "titulo"), nombre: envS(f, "nombre"), fecha: envS(f, "fecha"), de: envS(f, "de"), partes: envS(f, "partes"), datos: envS(f, "datos"), mensaje: envS(f, "mensaje") }; })
         .sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)); });
     }).catch(function (e) { envMsg = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "No pude conectarme a Firebase desde acá." : /sin sesión/.test(e.message) ? "" : "No pude leer los envíos (" + e.message + ")."; envLista = envLista || []; })
-      .then(function () { envCargando = false; if (biPaso() === "envios") pintarCuerpo("mesa"); });
+      .then(function () { envCargando = false; if (biPaso() === "recibidos") pintarCuerpo("mesa"); else plRecibidosCnt(); });
   }
   function envEntrar() {
     var em = document.getElementById("env-email"), pw = document.getElementById("env-pass"); if (!em || !pw) return;
@@ -5542,20 +5544,21 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   }
   function envSalir(callado) { envSes = null; envTok = null; envLista = null; guardarLocal("envSes", null); if (!callado) { envMsg = ""; pintarCuerpo("mesa"); } }
   // en la página de Rocío esto no se ve: Jony lo prende abriendo la página con #jony (queda prendido en su navegador)
-  function envModo() { if (/#jony/.test(location.hash)) guardarLocal("modoJony", true); return !!leerLocal("modoJony", false); }
+  function envModo() { if (/#jony/.test(location.hash)) guardarLocal("modoJony", true); return !!leerLocal("modoJony", false) || String(plMiNombre()).trim().toLowerCase() === "jony"; }
+  function envNuevos() { if (!envSes || !envLista) return 0; var v = leerLocal("envVistos", {}); return envLista.filter(function (x) { return !v[x.id]; }).length; }
   function envHTML() {
     if (!envModo()) return "";
-    var h = '<section class="bi-sec env" aria-labelledby="env-t"><div class="bi-sec-cab"><h4 id="env-t">Envíos de Rocío</h4><span class="nota">Lo que manda desde la página de plantillas</span>';
+    var h = '<section class="bi-sec env" aria-labelledby="env-t"><div class="bi-sec-cab"><h4 id="env-t">Envíos recibidos</h4><span class="nota">' + (envLista && envLista.length ? envLista.length + (envLista.length === 1 ? ' envío' : ' envíos') + (envNuevos() ? ' · ' + envNuevos() + (envNuevos() === 1 ? ' nuevo' : ' nuevos') : '') : 'Lo que te mandan desde Plantillas') + '</span>';
     if (envSes) h += '<span class="env-acc"><button type="button" class="bi-chip" data-act="bi-env-act">Actualizar</button><button type="button" class="bi-chip" data-act="bi-env-salir">Salir</button></span>';
     h += '</div>';
     if (envMsg) h += '<p class="nota env-msg">' + esc(envMsg) + '</p>';
     if (!envSes) return h + '<div class="env-login"><input class="campo" id="env-email" type="email" placeholder="Tu email de Firebase" autocomplete="username" aria-label="Email"><input class="campo" id="env-pass" type="password" placeholder="Contraseña" autocomplete="current-password" aria-label="Contraseña"><button type="button" class="boton chico" data-act="bi-env-entrar">Entrar</button></div><p class="nota">Una sola vez en este dispositivo; la contraseña no se guarda.</p></section>';
     if (envLista === null) { setTimeout(function () { envCargar(false); }, 0); return h + '<p class="nota">Buscando envíos…</p></section>'; }
-    if (!envLista.length) return h + '<p class="nota">Todavía no mandó nada.</p></section>';
+    if (!envLista.length) return h + '<p class="nota">Todavía no te mandaron nada.</p></section>';
     var vistos = leerLocal("envVistos", {});
     return h + envLista.map(function (x) {
       var f = x.fecha ? new Date(x.fecha) : null, cuando = f && !isNaN(f) ? f.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "", conf = envBorrar === x.id;
-      return '<div class="bi-tk env-tk"><div class="bi-tk-t"><b>' + esc(x.titulo || x.nombre || "Sin título") + '</b><span>' + esc([gradPlNombre(x.tipo), x.de, cuando].filter(Boolean).join(" · ")) + (vistos[x.id] ? ' · <em>ya abierto</em>' : '') + '</span>' + (x.mensaje ? '<q class="env-msj">' + esc(x.mensaje) + '</q>' : '') + '</div>' +
+      return '<div class="bi-tk env-tk"><div class="bi-tk-t"><b>' + esc(x.titulo || x.nombre || "Sin título") + (vistos[x.id] ? '' : ' <i class="env-nuevo">Nuevo</i>') + '</b><span>' + esc([gradPlNombre(x.tipo), x.de, cuando].filter(Boolean).join(" · ")) + (vistos[x.id] ? ' · <em>ya abierto</em>' : '') + '</span>' + (x.mensaje ? '<q class="env-msj">' + esc(x.mensaje) + '</q>' : '') + '</div>' +
         '<button type="button" class="boton chico' + (vistos[x.id] ? ' suave' : '') + '" data-act="bi-env-abrir" data-id="' + esc(x.id) + '"' + (envAbriendo ? ' disabled' : '') + '>' + (envAbriendo === x.id ? 'Abriendo…' : 'Abrir') + '</button>' +
         (conf ? '<button type="button" class="boton chico peligro" data-act="bi-env-borrar" data-id="' + esc(x.id) + '">Sí, descartar</button>' : '<button type="button" class="boton suave chico" data-act="bi-env-borrar" data-id="' + esc(x.id) + '" aria-label="Descartar">Descartar</button>') + '</div>';
     }).join("") + '</section>';
@@ -7139,6 +7142,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   var PH_I = {
     cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
     mas: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    entra: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>',
     sale: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
     lapiz: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
     repo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5"/><path d="M5 9v11h14V9M10 13h4"/></svg>',
@@ -7260,12 +7264,15 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     };
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") nubeSincronizar(); });
     setTimeout(nubeSincronizar, 1200);
+    // Jony: trae los envíos recibidos al abrir la página y al volver a la pestaña, para el número del menú
+    if (envModo() && envSes) setTimeout(function () { envCargar(true); }, 1500);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && envModo() && envSes && !envCargando) envCargar(true); });
   })();
   function plShell(activo, contenido) {
     var nb = plBorItems().length, ne = plEnviados().length, nr = arcLista().length, nom = plMiNombre(), mini = plMenuMini();
     function nav(v, t, ic, cnt) { return '<button type="button" class="ph-nav' + (cnt ? ' con' : '') + '" data-act="pl-ir" data-v="' + v + '" data-tip="' + t + (cnt === null ? '' : ' · ' + cnt) + '" aria-label="' + t + (cnt === null ? '' : ', ' + cnt) + '"' + (activo === v ? ' aria-current="page"' : '') + '>' + ic + '<span class="lbl">' + t + '</span>' + (cnt === null ? '' : '<span class="cnt">' + cnt + '</span>') + '</button>'; }
     return '<div class="ph-app' + (mini ? ' plegado' : '') + '"><aside class="ph-side"><div class="ph-cab"><button type="button" class="ph-ham" data-act="pl-menu" aria-expanded="' + !mini + '" aria-label="' + (mini ? 'Abrir el menú' : 'Contraer el menú') + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ph-marca2"><b>Plantillas</b><small>Armá tu diseño de plantilla</small></div></div><nav aria-label="Secciones">' +
-      nav("inicio", "Crear nuevo", PH_I.mas, null) + nav("envios", "Envíos", PH_I.sale, ne) + nav("borradores", "Borradores", PH_I.lapiz, nb) + nav("repositorio", "Archivados", PH_I.repo, nr) + '<a class="ph-nav ph-nav-ext" href="https://ci-coto.github.io/carteleras/" data-tip="Ir a Carteleras" aria-label="Ir a Carteleras">' + PH_I.cal + '<span class="lbl">Carteleras</span></a></nav>' +
+      nav("inicio", "Crear nuevo", PH_I.mas, null) + nav("envios", "Envíos", PH_I.sale, ne) + (envModo() ? nav("recibidos", "Recibidos", PH_I.entra, envNuevos() || null) : '') + nav("borradores", "Borradores", PH_I.lapiz, nb) + nav("repositorio", "Archivados", PH_I.repo, nr) + '<a class="ph-nav ph-nav-ext" href="https://ci-coto.github.io/carteleras/" data-tip="Ir a Carteleras" aria-label="Ir a Carteleras">' + PH_I.cal + '<span class="lbl">Carteleras</span></a></nav>' +
       '<div class="ph-yo" data-tip="' + esc(nom) + ' · mandás con este nombre"><span class="ph-av" aria-hidden="true">' + esc(nom.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nom) + '</b></span><button type="button" class="ph-cam" data-act="pl-cambiar-nombre">Cambiar</button></div></aside>' +
       '<main class="ph-main">' + contenido + '</main></div>';
   }
@@ -7297,8 +7304,18 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function plEnviosHTML() {
     var l = plEnviados(), h = '<div><h1>Envíos</h1><p class="ph-sub">Lo que ya mandaste desde este navegador.</p></div>';
     h += '<section>' + (l.length ? l.map(function (x) { return '<div class="ph-fil"><div><b>' + esc(x.t) + '</b><span>' + (gradPlNombre(x.tipo)) + ' · mandado ' + esc(plCuando(x.f)) + '</span></div>' + (x.d ? '<button type="button" class="ph-btn claro" data-act="pl-env-abrir" data-id="' + esc(x.id) + '">Abrir una copia</button>' : '') + '</div>'; }).join("") : '<div class="ph-vacio">Todavía no mandaste nada desde este navegador.</div>') + '</section>';
-    var j = envHTML(); if (j) h += '<section>' + j + '</section>';
     return plShell("envios", h);
+  }
+  // ===== Recibidos (solo para Jony): lo que le mandan desde Plantillas. Es la misma lista de Firestore que lee su OS
+  function plRecibidosHTML() {
+    if (!envModo()) return plEnviosHTML();
+    if (envSes && envLista && !envCargando && !S.recFresco) { S.recFresco = true; setTimeout(function () { envCargar(true); }, 0); }
+    return plShell("recibidos", '<div><h1>Recibidos</h1><p class="ph-sub">Lo que te mandan desde Plantillas, con su comentario. Es la misma lista que ves en tu OS: si descartás uno acá, desaparece también allá.</p></div><section>' + envHTML() + '</section>');
+  }
+  function plRecibidosCnt() {
+    var b = document.querySelector('.ph-nav[data-v="recibidos"]'); if (!b) return;
+    var n = envNuevos(), c = b.querySelector(".cnt"); b.classList.toggle("con", !!n);
+    if (n) { if (!c) { c = document.createElement("span"); c.className = "cnt"; b.appendChild(c); } c.textContent = n; } else if (c) c.remove();
   }
   function plBorradoresHTML() {
     var it = plBorItems();
