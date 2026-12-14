@@ -9,6 +9,8 @@ Sirve para armar piezas a partir de plantillas: Búsqueda interna, Ingresos, Gra
 - `index.html` pesa casi 2 MB (imágenes y logos van adentro en base64): editar con cambios puntuales, nunca reescribirlo entero.
 - Probar en el navegador sirviendo la carpeta con `python3 -m http.server`.
 
+- **Versión visible**: abajo a la derecha de la página (`#pl-version`, al final de `index.html`). En cada cambio que se mergea, subir el número en 0.01 y poner la fecha (ej.: `v1.31 · 15/12/26`) y avisarle al usuario el número nuevo, así sabe si ya le llegó.
+
 ## Cómo funciona
 - Todo lo que guarda la app vive en el navegador (`localStorage`, claves `gastlyos.*`): nombre de usuario (`miNombre`), borradores, Archivados, envíos, estado del menú (`menuMini`).
 - **Usuarios en la nube (sin login, solo con el nombre)**: Borradores, Archivados y Mis envíos de cada persona se copian al Firestore de `plantillasform`, en `usuarios/{clave}/{borradores|archivados|envios}/{id}` (la clave es el nombre sin tildes, en minúsculas y con guiones: «Rocío» → `rocio`). Cada documento guarda el ítem en el campo `json` y la fecha en `u`. El navegador sigue siendo la copia de trabajo: cada cambio se sube a los 2 s y al abrir la página o volver a la pestaña se traen los cambios de otras compus (`nubeHechos` recuerda lo último sincronizado para saber qué se borró de cada lado). Al cambiar de nombre, lo de la persona anterior queda aparte en el navegador (`nubeLocal.{clave}`). Sin contraseña: quien escriba el mismo nombre ve y cambia lo de esa persona.
