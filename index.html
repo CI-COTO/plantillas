@@ -5586,6 +5586,12 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
         });
         return Promise.all(pend).then(function () { plantillaPoner("ing"); ingReemplazar(ingNormal(datos), "Abrí «" + (x.titulo || "Ingresos") + "» de " + (x.de || "alguien") + "."); });
       }
+      if (x.tipo !== "bi" && x.tipo !== "") {
+        // Graduados y Nacimientos traen las fotos como partes (clave = foto.k); Donantes, Feriados, Sueldos y Beneficios, solo los datos
+        (datos.personas || []).forEach(function (q) { var f = q.foto, p = f && por[f.k]; if (p) f.href = "data:" + (p.t || "image/png") + ";base64," + p.tr.join(""); });
+        arcAbrirDatos({ pl: x.tipo, d: datos }, "Abrí «" + (x.titulo || gradPlNombre(x.tipo)) + "» de " + (x.de || "alguien") + ".");
+        return;
+      }
       var qr = por.qr ? por.qr.tr.join("") : null; plantillaPoner("bi");
       biReemplazar(biNormal(datos), "Abrí «" + (x.titulo || "la búsqueda") + "» de " + (x.de || "alguien") + ".", qr);
     }).then(function () { envAbriendo = null; biIrPaso("datos"); }, function (e) {
