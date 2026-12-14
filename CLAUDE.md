@@ -31,7 +31,7 @@ match /usuarios/{usuario}/{lista}/{id} {
 - **Bajar el .zip**: `.ai` (un PDF por dentro que arma la app), la imagen y la carpeta Links. **Bajar el .png / .jpg**: solo la imagen de la pieza. Las dos descargas dejan la pieza en Archivados.
 - **Donantes → Video para Sucursal (.mp4)**: video vertical de 1080 × 1920, 20 s, H.264, como los ejemplos de Rocío (corazón, los dos párrafos y el logo con los anillos que giran). Se dibuja cuadro por cuadro en un canvas y se codifica con WebCodecs (Chrome o Edge); el .mp4 lo arma la librería mp4-muxer 5.2.2 (MIT), que va incluida en `index.html` para no depender de internet.
 - **Logo oficial**: `logos/somos-coto-rojo.svg` (Somos COTO en rojo `#E64535`, 13 trazos; la T es un polígono). Es el original que pasó Jony: usarlo como fuente para cualquier exportación nueva del logo (por ejemplo el `.ai` con cajas de texto).
-- El menú lateral tiene un acceso a Carteleras (https://ci-coto.github.io/carteleras/), la app hermana. No comparten datos.
+- El menú lateral tiene un acceso a Carteleras (https://ci-coto.github.io/carteleras/), la app hermana. No comparten datos. También tiene un acceso a Reuniones (https://ci-coto.github.io/reuniones/, repo CI-COTO/reuniones): tablero de la reunión de Diseño & Contenidos que usa este mismo Firebase, colección `reunion`.
 
 ## Pendiente
 - **`.ai` con cajas de texto de párrafo** (en evaluación, todavía no aplicar a la web):
