@@ -1710,6 +1710,17 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
 
 
 </style>
+<link rel="stylesheet" href="/plataforma.css">
+<style>
+/* menú común de la plataforma (plataforma.js): el menú propio queda escondido y sus secciones se espejan en el común.
+   #pagina es fija a toda la pantalla: se corre para dejar lugar al menú (a la izquierda, o arriba y abajo en celular) */
+html.pf-on .ph-side { display: none; }
+html.pf-on body { padding-left: 0; padding-bottom: 0; margin: 0; }
+html.pf-on .pf-subbar { margin-left: var(--pf-izq); }
+/* la barra roja de arriba del editor repite lo del menú (nombre, Inicio de Plantillas): se esconde */
+html.pf-on #pagina > header { display: none; }
+html.pf-on #pagina { left: var(--pf-izq); top: var(--pf-arriba); bottom: var(--pf-abajo); }
+</style>
 </head>
 <body>
 <div id="pagina"><header><span>Plantillas</span><small>Armá tu diseño de plantilla</small><button type="button" class="pl-hbtn pl-primero" id="pl-como" data-act="pl-cambiar-nombre">Poné tu nombre</button><button type="button" class="pl-hbtn" id="pl-ini" data-act="pl-inicio" hidden>Inicio</button></header><div id="c-mesa"></div></div>
@@ -7412,7 +7423,19 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
 
 </script>
 <!-- Versión de la página: se sube en cada cambio que se mergea (ver CLAUDE.md), así se sabe si ya llegó -->
-<div id="pl-version" aria-label="Versión de la página">v1.31 · 14/12/26</div>
+<div id="pl-version" aria-label="Versión de la página">v1.32</div>
 <style>#pl-version { position: fixed; right: 8px; bottom: 6px; z-index: 5; font: 600 10px/1.2 Montserrat, system-ui, sans-serif; letter-spacing: .03em; color: #8a8494; opacity: .75; pointer-events: none; user-select: none; } @media print { #pl-version { display: none; } }</style>
+<script src="/plataforma.js"></script>
+<script>
+/* menú común: Inicio, Carteleras, Plantillas (con Crear nuevo, Envíos, Borradores… debajo) y Reuniones */
+if (window.Plataforma) Plataforma.montar({ app: "pla",
+  subs: { sel: ".ph-side .ph-nav[data-v]",
+    id: function (b) { return b.getAttribute("data-v"); },
+    label: function (b) { var l = b.querySelector(".lbl"); return l ? l.textContent : b.textContent; },
+    n: function (b) { var c = b.querySelector(".cnt"); return c ? c.textContent : ""; },
+    activo: function (b) { return b.getAttribute("aria-current") === "page"; } },
+  ocultarSi: function () { return !!document.querySelector(".ph-split"); },
+  cambiarNombre: function () { var b = document.querySelector('[data-act="pl-cambiar-nombre"]'); if (b) b.click(); } });
+</script>
 </body>
 </html>
