@@ -5760,7 +5760,7 @@ var GRAD = {
   nom: { b0: 606.8, t: 23, l: 27.6 },          // primer renglón del nombre
   pue: { dy: 20, t: 12, l: 14.4 },             // desde la base del último renglón del nombre
   gap: { 1: 39.2, 2: 41.8, n2: 26.2 },         // del último renglón del puesto al título (según renglones del puesto; n2 = nombre en 2 renglones)
-  tit2: { t: 13 },                             // título (Regular) y universidad (Light), 13
+  tit2: { t: 13, l: 15.6 },                             // título (Regular) y universidad (Light), 13
   uni: { dy: 21.4, l: { 1: 15.6, 2: 14.1 } },
   logo: { s: 1.41, tx: -122.4, abajo: 51, alto: 145.3 },   // Somos COTO: 125.8 × 145.3, a 51 del borde de abajo
   fam: { s: 0.924, tx: 31.6, ty: 9.5 },        // Somos Familia: logo del OS escalado a 204.6 de ancho
@@ -5779,14 +5779,17 @@ function gCortePuesto(p) {
 }
 
 // d = { titulo, personas: [{ nom, ape, puesto: [l1, l2?], titulo, uni: [l1, l2?], foto: { href, w, h, s, x, y } }] }
+// (nomL = renglones del nombre ya cortados; titulo también puede ser una lista de renglones)
+function gRenglones(x) { return (Array.isArray(x) ? x : [x]).filter(Boolean); }
+function gNombre(p, N) { return p.nomL || (N === 2 ? [p.nom, p.ape] : [[p.nom, p.ape].filter(Boolean).join(" ")]); }
 function gDisenio(d) {
   var P = d.personas || [], N = Math.min(2, Math.max(1, P.length)), G = GRAD;
   var dosNom = N === 2;                                              // con 2 personas el nombre va en 2 renglones
-  var lN = dosNom ? 2 : 1, lP = 1, lU = 1;
-  P.slice(0, 2).forEach(function (p) { lP = Math.max(lP, (p.puesto || []).filter(Boolean).length || 1); lU = Math.max(lU, (p.uni || []).filter(Boolean).length || 1); });
+  var lN = dosNom ? 2 : 1, lP = 1, lT = 1, lU = 1;
+  P.slice(0, 2).forEach(function (p) { lN = Math.max(lN, gNombre(p, N).length); lT = Math.max(lT, gRenglones(p.titulo).length); lP = Math.max(lP, (p.puesto || []).filter(Boolean).length || 1); lU = Math.max(lU, (p.uni || []).filter(Boolean).length || 1); });
   var bNomUlt = G.nom.b0 + (lN - 1) * G.nom.l, bPue = bNomUlt + G.pue.dy, bPueUlt = bPue + (lP - 1) * G.pue.l;
   var gap = dosNom ? G.gap.n2 : G.gap[Math.min(2, lP)];
-  var bTit = bPueUlt + gap, bUni = bTit + G.uni.dy, lUni = G.uni.l[N], bUltima = bUni + (lU - 1) * lUni;
+  var bTit = bPueUlt + gap, bUni = bTit + (lT - 1) * G.tit2.l + G.uni.dy, lUni = G.uni.l[N], bUltima = bUni + (lU - 1) * lUni;
   var tjAbajo = Math.max(G.tj.min, bUltima + G.tj.aboBase);
   var H = Math.max(G.H0, Math.round((tjAbajo + 228) * 100) / 100);
   return { N: N, lN: lN, lP: lP, lU: lU, bPue: bPue, bTit: bTit, bUni: bUni, lUni: lUni, tjAbajo: tjAbajo, H: H };
@@ -5830,13 +5833,14 @@ function gSVG(d, logos, hero) {
     if (f && f.href) o.push('<g clip-path="url(#gr-f' + (i + 1) + ')"><image xlink:href="' + f.href + '" href="' + f.href + '" x="' + n(cx + f.x) + '" y="' + n(G.cyc + f.y) + '" width="' + n(f.w * f.s) + '" height="' + n(f.h * f.s) + '" preserveAspectRatio="none"/></g>');
     o.push('<path d="' + gCirculoArco(cx, G.cyc, G.r, "arriba") + '" fill="none" stroke="' + C.blanco + '" stroke-width="' + G.aro + '"/>');
     o.push('<path d="' + gCirculoArco(cx, G.cyc, G.r, "abajo") + '" fill="none" stroke="' + C.verde + '" stroke-width="' + G.aro + '"/>');
-    var nom = L.N === 2 ? [p.nom, p.ape] : [[p.nom, p.ape].filter(Boolean).join(" ")];
+    var nom = gNombre(p, L.N), ti = gRenglones(p.titulo);
     o.push('<text font-family="Dosis-SemiBold, Dosis" font-weight="600" font-size="' + G.nom.t + '" fill="' + C.verde + '" text-anchor="middle">' +
       nom.map(function (t, k) { return '<tspan x="' + cx + '" y="' + n(G.nom.b0 + k * G.nom.l) + '">' + gEsc(t) + "</tspan>"; }).join("") + "</text>");
     var pu = (p.puesto || []).filter(Boolean);
     o.push('<text font-family="Dosis-Medium, Dosis" font-weight="500" font-size="' + G.pue.t + '" fill="' + C.verde + '" text-anchor="middle">' +
       pu.map(function (t, k) { return '<tspan x="' + cx + '" y="' + n(L.bPue + k * G.pue.l) + '">' + gEsc(t) + "</tspan>"; }).join("") + "</text>");
-    if (p.titulo) o.push('<text font-family="Dosis-Regular, Dosis" font-weight="400" font-size="' + G.tit2.t + '" fill="' + C.txt + '" text-anchor="middle"><tspan x="' + cx + '" y="' + n(L.bTit) + '">' + gEsc(p.titulo) + "</tspan></text>");
+    if (ti.length) o.push('<text font-family="Dosis-Regular, Dosis" font-weight="400" font-size="' + G.tit2.t + '" fill="' + C.txt + '" text-anchor="middle">' +
+      ti.map(function (t, k) { return '<tspan x="' + cx + '" y="' + n(L.bTit + k * G.tit2.l) + '">' + gEsc(t) + "</tspan>"; }).join("") + "</text>");
     var un = (p.uni || []).filter(Boolean);
     if (un.length) o.push('<text font-family="Dosis-Light, Dosis" font-weight="300" font-size="' + G.tit2.t + '" fill="' + C.txt + '" text-anchor="middle">' +
       un.map(function (t, k) { return '<tspan x="' + cx + '" y="' + n(L.bUni + k * L.lUni) + '">' + gEsc(t) + "</tspan>"; }).join("") + "</text>");
@@ -5891,15 +5895,41 @@ function gAuto(w, h, cab) {
   function gradLleno(p) { return !!(p.nom.trim() || p.ape.trim() || p.puesto.trim() || p.titulo.trim() || p.uni.trim() || p.foto); }
   function gradTieneDatos(d) { return d.personas.some(gradLleno); }
   function gradVisibles(d) { var v = d.personas.filter(gradLleno); return v.length ? v : d.personas.slice(0, 1); }
-  function gradLineas(t) { return String(t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2); }
+  function gradLineas(t) { return String(t || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4); }
+  // Corta solo lo que no entra en la tarjeta: la menor cantidad de renglones, parejos y sin dejar «de», «e», «N°»… colgando al final
+  var GRAD_AIRE = 10;   // aire mínimo a cada lado del texto
+  function gradPartir(t, peso, tam, ancho) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    if (!t || ingAncho(t, peso, tam) <= ancho) return t ? [t] : [];
+    var w = t.split(" "), n = w.length, mejor = [{ r: 0, c: 0 }], i, j;
+    for (j = 1; j <= n; j++) for (i = j - 1; i >= 0; i--) {
+      var a = ingAncho(w.slice(i, j).join(" "), peso, tam); if (a > ancho && i < j - 1) break;
+      var libre = Math.max(0, ancho - a) / ancho, c = mejor[i].c + libre * libre + (j < n && /^(.{1,2}|del|los|las|con|por|para|N[°º])$/i.test(w[j - 1]) ? 0.5 : 0), r = mejor[i].r + 1;
+      if (!mejor[j] || r < mejor[j].r || (r === mejor[j].r && c < mejor[j].c)) mejor[j] = { r: r, c: c, i: i };
+    }
+    var o = []; for (j = n; j > 0; j = mejor[j].i) o.unshift(w.slice(mejor[j].i, j).join(" "));
+    return o;
+  }
+  function gradCortar(lineas, peso, tam, ancho) { return lineas.reduce(function (o, t) { return o.concat(gradPartir(t, peso, tam, ancho)); }, []); }
+  // las medidas valen recién con Dosis cargada: al terminar de cargar se repinta la vista previa
+  var gradFuentesP = null;
+  function gradCargarFuentes() {
+    if (gradFuentesP || !document.fonts || !document.fonts.load) return;
+    gradFuentesP = Promise.all(["300 13px Dosis", "400 13px Dosis", "500 12px Dosis", "600 23px Dosis"].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { if (document.getElementById("grad-prev")) gradPrevRefrescar(); });
+  }
   function gradNomCorto(p, i) { return (p.nom + " " + p.ape).trim() || "persona " + (i + 1); }
   function gradTituloPieza(d) { var n = gradVisibles(d).filter(gradLleno).map(function (p) { return (p.nom + " " + p.ape).trim(); }).filter(Boolean); return n.length ? n[0] + (n.length > 1 ? " y " + n[1] : "") : "Graduados"; }
   function gradBaseAuto() { var h = new Date(); return pad(h.getMonth() + 1) + "-" + pad(h.getDate()) + "-Graduados"; }
   function gradBase() { var d = gradForm(), n = String(d.nombre || "").trim() || gradBaseAuto(); return String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || gradBaseAuto(); }
   // lo que entiende el generador
   function gradDiseno(d, sinFotos) {
-    return { titulo: d.titulo || "", personas: gradVisibles(d).map(function (p) {
-      return { nom: p.nom.trim(), ape: p.ape.trim(), puesto: gradLineas(p.puesto), titulo: p.titulo.trim(), uni: gradLineas(p.uni), foto: p.foto && !sinFotos && p.foto.href ? p.foto : null };
+    gradCargarFuentes();
+    var V = gradVisibles(d), G = GRAD, an = G.tj.w[V.length === 2 ? 2 : 1] - 2 * GRAD_AIRE;
+    return { titulo: d.titulo || "", personas: V.map(function (p) {
+      var nom = p.nom.trim(), ape = p.ape.trim(), junto = (nom + " " + ape).trim();
+      var nomL = V.length < 2 && ingAncho(junto, 600, G.nom.t) <= an ? [junto] : gradCortar([nom, ape], 600, G.nom.t, an);
+      if (V.length === 2 && nomL.length < 2) nomL = [nom, ape];
+      return { nom: nom, ape: ape, nomL: nomL, puesto: gradCortar(gradLineas(p.puesto), 500, G.pue.t, an), titulo: gradCortar(gradLineas(p.titulo), 400, G.tit2.t, an), uni: gradCortar(gradLineas(p.uni), 300, G.tit2.t, an), foto: p.foto && !sinFotos && p.foto.href ? p.foto : null };
     }) };
   }
   function gradSVGde(d, sinFotos) { return gSVG(gradDiseno(d, sinFotos), GRAD_ASSETS.logos, GRAD_ASSETS.hero); }
@@ -5933,7 +5963,7 @@ function gAuto(w, h, cab) {
     return '<li class="gr-fila"><span class="ing-avw">' + gradAvHTML(p, i) + '</span><div class="gr-campos">' +
       '<div class="ing-nom"><input class="campo" data-grad-campo="nom" data-i="' + i + '" value="' + esc(p.nom) + '" placeholder="Nombre" aria-label="Nombre de la persona ' + (i + 1) + '" autocomplete="off" enterkeyhint="next"><input class="campo" data-grad-campo="ape" data-i="' + i + '" value="' + esc(p.ape) + '" placeholder="Apellido" aria-label="Apellido de la persona ' + (i + 1) + '" autocomplete="off" enterkeyhint="next"></div>' +
       '<textarea class="campo ing-pue" data-grad-campo="puesto" data-i="' + i + '" rows="2" placeholder="Puesto (Enter corta el renglón)" aria-label="Puesto de ' + nom + '" autocomplete="off">' + esc(p.puesto) + '</textarea>' +
-      '<input class="campo" data-grad-campo="titulo" data-i="' + i + '" value="' + esc(p.titulo) + '" placeholder="Título (ej.: Licenciado en Seguridad e Higiene)" aria-label="Título de ' + nom + '" autocomplete="off" enterkeyhint="next">' +
+      '<textarea class="campo ing-pue" data-grad-campo="titulo" data-i="' + i + '" rows="2" placeholder="Título (ej.: Licenciado en Seguridad e Higiene)" aria-label="Título de ' + nom + '" autocomplete="off">' + esc(p.titulo) + '</textarea>' +
       '<textarea class="campo ing-pue" data-grad-campo="uni" data-i="' + i + '" rows="2" placeholder="Universidad (Enter corta el renglón)" aria-label="Universidad de ' + nom + '" autocomplete="off">' + esc(p.uni) + '</textarea></div>' +
       (n > 1 ? '<button type="button" class="quitar" data-act="grad-quitar" data-i="' + i + '" aria-label="Sacar a ' + nom + '">×</button>' : '') + '</li>';
   }
@@ -5942,7 +5972,7 @@ function gAuto(w, h, cab) {
     return '<div class="bi-form ing-form"><section class="bi-blq" aria-labelledby="gr-h-1"><div class="bi-blq-cab"><span class="bi-n" aria-hidden="true">1</span><h4 id="gr-h-1">Los graduados</h4><span class="bi-meta">' + n + (n === 1 ? ' persona' : ' personas') + ' (hasta 2)</span></div>' +
       '<ol class="ing-lista gr-lista">' + d.personas.map(function (p, i) { return gradFilaHTML(p, i, n); }).join("") + '</ol>' +
       (n < 2 ? '<div class="ing-acc"><button type="button" class="boton suave chico" data-act="grad-sumar">+ Sumar persona</button></div>' : '') +
-      '<p class="nota" style="margin:6px 0 0">Con dos personas el nombre y el apellido van en renglones separados; con una, juntos en uno.</p></section>' +
+      '<p class="nota" style="margin:6px 0 0">Con dos personas el nombre y el apellido van en renglones separados; con una, juntos en uno. Los textos largos bajan solos al renglón siguiente; con Enter elegís vos dónde cortar.</p></section>' +
       '<section class="bi-blq" aria-labelledby="gr-h-2"><div class="bi-blq-cab"><span class="bi-n" aria-hidden="true">2</span><h4 id="gr-h-2">Título de la pieza</h4></div>' +
       '<input class="campo" data-grad-titulo="1" value="' + esc(d.titulo) + '" placeholder="¡Felicitaciones!" aria-label="Título de la pieza" autocomplete="off"></section></div>';
   }
@@ -5961,7 +5991,7 @@ function gAuto(w, h, cab) {
       '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="grad-bajar-img">Bajar el .png</button></div></div>';
   }
   function gradEditorHTML() {
-    var d = gradForm(), paso = biPaso();
+    var d = gradForm(), paso = biPaso(); gradCargarFuentes();
     var h = '<div class="bi ing-ed grad-ed"><div class="bi-cab"><button type="button" class="boton suave chico bi-volver" data-act="pl-volver">‹ Plantillas</button><h3>Graduados</h3>' + plEstadoHTML() + '</div>';
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button><button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa</button></div>';
     return h + (paso === "vista" ? gradVistaHTML(d) : gradDatosHTML(d)) + gradPieHTML(d) + '</div>';
@@ -6485,8 +6515,9 @@ function dSVG(d, logo, hero) {
     if (plZipOcupado) return;
     if (!o.tiene) { avisar("Completá los datos antes de bajar la pieza."); return; }
     plZipOcupado = true; plZipBoton(o.act);
-    var base = o.base, svg = o.svg();
+    var base = o.base;
     plZipFuentes().then(function () {
+      var svg = o.svg();   // con las fuentes ya cargadas: los cortes de renglón se miden con ellas
       return Promise.all([biPDF([svg], o.titulo + " " + base.slice(0, 5)), biRaster(svg, 96, "png"), plZipLinks(base, o.hero, o.heroNombre, o.personas, o.mem)]);
     }).then(function (z) {
       var f = [{ name: base + "/" + base + ".ai", data: z[0] }, { name: base + "/" + base + ".png", data: z[1] }].concat(z[2]);
@@ -7423,7 +7454,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
 
 </script>
 <!-- Versión de la página: se sube en cada cambio que se mergea (ver CLAUDE.md), así se sabe si ya llegó -->
-<div id="pl-version" aria-label="Versión de la página">v1.32</div>
+<div id="pl-version" aria-label="Versión de la página">v1.33</div>
 <style>#pl-version { position: fixed; right: 8px; bottom: 6px; z-index: 5; font: 600 10px/1.2 Montserrat, system-ui, sans-serif; letter-spacing: .03em; color: #8a8494; opacity: .75; pointer-events: none; user-select: none; } @media print { #pl-version { display: none; } }</style>
 <script src="/plataforma.js"></script>
 <script>
