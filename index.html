@@ -6696,11 +6696,12 @@ function dSVG(d, logo, hero) {
     }
     return r;
   }
-  function bvLogos() {
-    var doc = new DOMParser().parseFromString(LOGOS_MARCA["somos-compromiso"] || "", "image/svg+xml"), ps = doc.documentElement.querySelectorAll("path"), letras = [];
-    // los dos primeros trazos son los arcos (se dibujan aparte, porque giran); el resto, las letras, de derecha a izquierda para que aparezcan detrás del arco
-    Array.prototype.forEach.call(ps, function (p) { if (p.closest && p.closest("clipPath")) return; letras.push(new Path2D(p.getAttribute("d"))); });
-    return { compromiso: letras.slice(2), coto: dvLogoPartes() };
+  // La entrada del logo de Somos Compromiso es la animación original de Jony (SomosCompromiso.mov), pasada a una lámina de cuadros
+  // blancos con transparencia: 10 por fila, uno por cuadro del video (60 por segundo) hasta el 100 y después uno de cada tres.
+  var BVL = { src: "logo-compromiso-animado.webp", x: 564, y: 35, w: 511, h: 237, desde: 20, n: 115 }, bvLogoImg = null, bvLogoP = null;
+  function bvCargarLogo() {
+    if (!bvLogoP) bvLogoP = new Promise(function (ok, no) { var im = new Image(); im.onload = function () { bvLogoImg = im; ok(); }; im.onerror = function () { bvLogoP = null; no(new Error("sin logo")); }; im.src = BVL.src; });
+    return bvLogoP;
   }
   function bvCargarQR() {
     if (!biQR) { bvQRImg = null; bvQRSrc = ""; return Promise.resolve(); }
@@ -6718,7 +6719,7 @@ function dSVG(d, logo, hero) {
   // las palabras de la cabecera van apenas más anchas que la fuente, como en los videos de Jony
   function bvAnchas(c, t, f, x, y, w) { c.save(); c.font = f; c.translate(x, y); c.scale(w / c.measureText(t).width, 1); c.fillText(t, 0, 0); c.restore(); }
   function bvArmado(d) {
-    var tit = String(d.titulo || "").trim(), fecha = biFecha(d.fecha), ref = String(d.ref || "").trim(), A = { fecha: fecha, qr: bvQRImg, L: bvLogos(), caja: null };
+    var tit = String(d.titulo || "").trim(), fecha = biFecha(d.fecha), ref = String(d.ref || "").trim(), A = { fecha: fecha, qr: bvQRImg, L: dvLogoPartes(), caja: null };
     var pares = [["Horario:", d.horario], ["Lugar:", d.lugar]].filter(function (p) { return String(p[1] || "").trim(); });
     if (pares.length) {
       for (var fs = 28; fs >= 20; fs -= 2) {
@@ -6747,20 +6748,13 @@ function dSVG(d, logo, hero) {
   }
   function bvRecorte(c, x, y, w, h, dib) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); dib(); c.restore(); }
   function bvEscala(c, x, y, k, dib) { if (k <= 0) return; c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y); dib(); c.restore(); }
-  function bvCompromiso(c, t, letras) {
-    var s = 437 / 67.42, cx = 38.9, cy = 48.68, u = bvIda((t - .32) / .8), g = bvIda((t - 1.05) / .5), g2 = bvIda((t - 1.1) / .62), corre = 80 * (1 - u);
-    if (t < .3) return;
-    c.save(); c.translate(571 - 20.78 * s, 64 - 39.4 * s); c.scale(s, s); c.fillStyle = "#FFFFFF"; c.strokeStyle = "#FFFFFF"; c.lineCap = "round";
-    // las letras se descubren de derecha a izquierda, siguiendo al arco que entra
-    var borde = 88.6 - 70 * bvIda((t - .4) / .88);
-    if (borde < 88.5) {
-      for (var i = 0; i < 5; i++) { c.save(); c.globalAlpha = i === 4 ? 1 : .22; c.beginPath(); c.rect(borde + (i === 4 ? 4 : i), 36, i === 4 ? 80 : 1.05 + (3 - i), 24); c.clip(); letras.forEach(function (p) { c.fill(p); }); c.restore(); if (borde <= 18.7) break; }
-      if (borde <= 18.7) letras.forEach(function (p) { c.fill(p); });
-    }
-    var gr = Math.PI / 180;
-    c.lineWidth = 1.47; c.beginPath(); c.arc(cx + corre, cy, 17.65, (32.7 + 64 * (1 - g)) * gr, (171.3 + 64 * (1 - g)) * gr); c.stroke();
-    c.lineWidth = .66; c.beginPath(); c.arc(cx + corre, cy, 20.21, (32.3 + 68 * (1 - g2)) * gr, (114.1 + 68 * (1 - g2)) * gr); c.stroke();
-    c.restore();
+  function bvCompromiso(c, t) {
+    var j = Math.floor(t * 60 + .001) - BVL.desde, k = 100 - BVL.desde; if (!bvLogoImg || j < 0) return;
+    if (j > k) j = k + Math.floor((j - k) / 3);
+    j = Math.min(BVL.n - 1, j);
+    var x = (j % 10) * (BVL.w + 2), y = Math.floor(j / 10) * (BVL.h + 2), d = BVL.x + BVL.w;
+    c.drawImage(bvLogoImg, x, y, BVL.w, BVL.h, BVL.x, BVL.y, BVL.w, BVL.h);
+    if (d < BV.W) c.drawImage(bvLogoImg, x + BVL.w - 1, y, 1, BVL.h, d, BVL.y, BV.W - d, BVL.h);  // la animación termina unos píxeles antes del borde: se estira la última columna
   }
   function bvCoto(c, t, L, k) {
     var g = 0, g2 = 0, z = 1, s = 176 / 56.91;
@@ -6790,7 +6784,7 @@ function dSVG(d, logo, hero) {
     var sube = 150 * (1 - bvIda((t + .1) / .75));
     bvRecorte(c, 0, 180, 700, 158, function () { c.fillStyle = "#FFFFFF"; bvAnchas(c, "ESTAMOS", "500 47.5px Montserrat", 55, 256 + sube, 257); c.fillStyle = "#EFECF3"; bvAnchas(c, "BUSCANDO", "900 64px Montserrat", 55, 315 + sube, 431); });
     var l1 = bvIda((t - .35) / .85), l0 = bvIda((t - 18.6) / .9); c.fillStyle = "#FFFFFF"; if (l1 > l0) c.fillRect(57 + 435 * l0, 343, 435 * (l1 - l0), 8);
-    bvCompromiso(c, t, A.L.compromiso);
+    bvCompromiso(c, t);
     // el título entra desde la izquierda, primero la última palabra
     A.tit.forEach(function (r, j) { var n = r.l.length; r.l.forEach(function (p, i) { bvVuela(c, p, 58 + p.x, r.y, pal(.18 + .1 * (n - 1 - i) + .04 * j, n - 1 - i, n), -(200 + p.x + p.w)); }); });
     if (A.caja) {
@@ -6822,7 +6816,7 @@ function dSVG(d, logo, hero) {
         r1.forEach(function (p, i) { bvVuela(c, p, 82 + p.x, 1770, pal(.2 + .09 * i, i, 4), -(120 + p.x + p.w)); }); r2b.forEach(function (p, i) { bvVuela(c, p, 82 + p.x, 1823, pal(.42 + .09 * i, i, 3), -(120 + p.x + p.w)); });
       });
     }
-    bvCoto(c, t, A.L.coto, ks);
+    bvCoto(c, t, A.L, ks);
     c.restore(); c.restore();
   }
   // vista previa: la misma animación, en chico; se toca para frenarla
@@ -6834,7 +6828,7 @@ function dSVG(d, logo, hero) {
   }
   function bvMostrar() {
     var cv = document.getElementById("bv-lienzo"); cancelAnimationFrame(bvRaf); if (!cv) return;
-    Promise.all([bvFuentes().catch(function () {}), bvCargarQR()]).then(function () {
+    Promise.all([bvFuentes().catch(function () {}), bvCargarQR(), bvCargarLogo().catch(function () {})]).then(function () {
       if (!cv.isConnected) return;
       var c = cv.getContext("2d", { alpha: false }), A = bvArmado(biForm()), av = document.getElementById("bi-aviso"), es = document.getElementById("bv-est"), sg = document.getElementById("bv-seg"), bp = document.getElementById("bv-pausa"), ult = "";
       if (av) { av.textContent = bvAvisoTxt; av.hidden = !bvAvisoTxt; }
@@ -6858,7 +6852,7 @@ function dSVG(d, logo, hero) {
     var nombre = biBase() + "_Cartelera.mp4", txt = b ? b.textContent : "";
     function boton() { var x = document.getElementById("bi-video"); return x || b; }
     if (b) { b.disabled = true; b.textContent = "Armando el video…"; }
-    Promise.all([bvFuentes(), bvCargarQR()]).then(function () {
+    Promise.all([bvFuentes(), bvCargarQR(), bvCargarLogo()]).then(function () {
       var A = bvArmado(JSON.parse(JSON.stringify(d)));
       return dvCodificar({ W: BV.W, H: BV.H, fps: BV.fps, dur: BV.dur, codec: "avc1.64002a", bitrate: 6e6, cuadro: function (c, t) { bvCuadro(c, t, A); } }, function (p) { var x = boton(); if (x) { x.disabled = true; x.textContent = "Armando el video… " + Math.round(p * 100) + "%"; } });
     }).then(function (u) {
