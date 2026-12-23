@@ -889,6 +889,8 @@ canvas[data-agua] { image-rendering: pixelated; image-rendering: crisp-edges; wi
 .bi-aviso { margin: 0; padding: 8px 12px; border-radius: 0; background: rgba(240,184,74,.14); border: 1px solid rgba(240,184,74,.4); font-size: 13px; font-weight: 600; }
 .bi-prev-cab { margin-top: 4px; }
 .bi-prev-cab .nota { flex: 1 1 auto; margin: 0; }
+.bv-lienzo { display: block; width: 100%; height: 100%; cursor: pointer; }
+.bv-mando { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .bv-mando .nota { margin: 0; font-variant-numeric: tabular-nums; }
 .bi-corr { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .bi-corr[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: var(--fondo); }
 .bi-prev { background: #E3E1E7; border-radius: 0; padding: 12px; }
@@ -1022,6 +1024,7 @@ canvas[data-agua] { image-rendering: pixelated; image-rendering: crisp-edges; wi
   .bi-pl-m { align-self: stretch; justify-content: center; }
   .bi-mini { display: none; }
   .bi-pie { padding: 8px 12px 10px; }
+  .bi-pie .bi-bajar:has(#bi-video) { flex-wrap: wrap; } .bi-bajar:has(#bi-video) > .bi-nom { display: none; } .bi-pie .bi-bajar:has(#bi-video) > .boton { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; }
   .bi-pie .bi-nom .bi-hor-cab { min-height: 0; }
   .bi-pie .bi-nom .bi-hor-cab > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
@@ -4697,6 +4700,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     ["bi-qr", "bi-qr-p"].forEach(function (id) { var q = document.getElementById(id); if (q) q.onchange = biQRCambio; });
     if (f && !BI_FS) { biAltos(); if (window.ResizeObserver) { if (!biRO) biRO = new ResizeObserver(function (en) { var w = en[0] && Math.round(en[0].contentRect.width); if (w && w !== biROw) { biROw = w; biAltos(); } }); biRO.disconnect(); biRO.observe(f); } }
     if (S.biPop) biPopAjustar(false);
+    bvMostrar();
     biMinisSoon(biMinis.mail ? 500 : 0);
   }
 
@@ -4938,9 +4942,11 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       '</div>';
   }
   function biVistaHTML(d, v) {
+    var pzs = '<div class="bi-pzs" role="group" aria-label="Pieza que se ve grande">' +
+      [["mail", "Mailing"], ["a4", "A4 color"], ["byn", "A4 ByN"], ["video", "Video"]].map(function (p) { return '<button type="button" class="bi-pill" data-act="bi-vista" data-v="' + p[0] + '" aria-pressed="' + (v === p[0]) + '">' + (p[0] === "mail" || p[0] === "video" ? '' : '<span class="bi-punto ' + biEst.c + '" id="bi-dot-' + p[0] + '" aria-hidden="true"></span>') + p[1] + '</button>'; }).join("") + '</div>';
+    if (v === "video") return '<div class="bi-ver"><div class="bi-vcab">' + pzs + '</div>' + bvVistaHTML() + '</div>';
     var svg = biSVG(v, false), Z = biZonas[v], nomV = { mail: "Mailing", a4: "A4 color", byn: "A4 ByN" }[v];
-    return '<div class="bi-ver"><div class="bi-vcab"><div class="bi-pzs" role="group" aria-label="Pieza que se ve grande">' +
-      [["mail", "Mailing"], ["a4", "A4 color"], ["byn", "A4 ByN"]].map(function (p) { return '<button type="button" class="bi-pill" data-act="bi-vista" data-v="' + p[0] + '" aria-pressed="' + (v === p[0]) + '">' + (p[0] === "mail" ? '' : '<span class="bi-punto ' + biEst.c + '" id="bi-dot-' + p[0] + '" aria-hidden="true"></span>') + p[1] + '</button>'; }).join("") + '</div>' +
+    return '<div class="bi-ver"><div class="bi-vcab">' + pzs +
       '<button type="button" class="boton suave chico bi-corr" data-act="bi-corregir" aria-pressed="' + !!S.biCorregir + '">' + BI_LAPIZ + 'Corregir sobre la pieza</button></div>' +
       '<p class="nota bi-vnota">' + (S.biCorregir ? 'Tocá lo que quieras cambiar en la pieza; el cambio vuelve solo a los datos.' : 'Verde: entra (si hace falta, con la letra achicada sola). Ámbar: tuve que apretar el espacio. Rojo: no entra, hay que sacar texto.') + '</p>' +
       '<p id="bi-aviso" class="bi-aviso"' + (biAviso ? '' : ' hidden') + '>' + esc(biAviso) + '</p>' +
@@ -4954,7 +4960,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       '<span class="bi-mini-t"><small>A4 color</small><span class="bi-mini-e" id="bi-mini-est"><span class="bi-punto ' + biEst.c + '" aria-hidden="true"></span>' + esc(biEst.txt) + '</span><b>Ver grande ›</b></span></button>') +
       '<div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="bi-f-nombre">Nombre de los archivos</label><button type="button" class="bi-chip" data-act="bi-nom-auto" id="bi-nom-auto"' + (biNomPropio() ? '' : ' hidden') + '>Usar el automático</button></div>' +
       '<input class="campo" id="bi-f-nombre" data-bi-nom="1" value="' + esc(d.nombre || biBaseAuto()) + '" placeholder="' + esc(biBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button><button type="button" class="boton suave" data-act="bi-bajar-img">Bajar el .' + ((S.biVista || "mail") === "mail" ? "png" : "jpg") + '</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button>' + (S.biVista === "video" ? '' : '<button type="button" class="boton suave" data-act="bi-bajar-img">Bajar el .' + ((S.biVista || "mail") === "mail" ? "png" : "jpg") + '</button>') + '<button type="button" class="boton suave" data-act="bi-video" id="bi-video"' + (bvArmando ? ' disabled' : '') + '>' + (bvArmando ? 'Armando el video…' : 'Bajar el video (.mp4)') + '</button></div></div>';
   }
   function biPasoRefrescar() {
     var c = "bi-punto " + biEst.c;
@@ -6591,12 +6597,17 @@ function dSVG(d, logo, hero) {
     dvLogo(c, L, t, dvAparece(t, 9.25));
   }
   function dvArmar(d, avance) {
+    var L = dvLogoPartes(), TX = dvTextos(d);
+    return dvCodificar({ W: DV.W, H: DV.H, fps: DV.fps, dur: DV.dur, codec: "avc1.640028", bitrate: 4e6, cuadro: function (c, t) { dvCuadro(c, t, d, L, TX); } }, avance);
+  }
+  // arma el .mp4 dibujando cuadro por cuadro: v = { W, H, fps, dur, codec, bitrate, cuadro(c, t) }. Lo usan Donantes y Búsqueda interna.
+  function dvCodificar(v, avance) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) return Promise.reject(new Error("sin WebCodecs"));
-    var cv = document.createElement("canvas"); cv.width = DV.W; cv.height = DV.H; var c = cv.getContext("2d", { alpha: false });
-    var L = dvLogoPartes(), TX = dvTextos(d), n = DV.fps * DV.dur, cfg = { codec: "avc1.640028", width: DV.W, height: DV.H, bitrate: 4e6, framerate: DV.fps, avc: { format: "avc" } };
+    var cv = document.createElement("canvas"); cv.width = v.W; cv.height = v.H; var c = cv.getContext("2d", { alpha: false });
+    var n = Math.round(v.fps * v.dur), cfg = { codec: v.codec, width: v.W, height: v.H, bitrate: v.bitrate, framerate: v.fps, avc: { format: "avc" } };
     return VideoEncoder.isConfigSupported(cfg).then(function (ok) {
       if (!ok || !ok.supported) throw new Error("sin H.264");
-      var mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: "avc", width: DV.W, height: DV.H, frameRate: DV.fps }, fastStart: "in-memory" }), err = null;
+      var mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: "avc", width: v.W, height: v.H, frameRate: v.fps }, fastStart: "in-memory" }), err = null;
       var enc = new VideoEncoder({ output: function (ch, meta) { mux.addVideoChunk(ch, meta); }, error: function (e) { err = e; } });
       enc.configure(cfg);
       var i = 0;
@@ -6604,15 +6615,253 @@ function dSVG(d, logo, hero) {
         if (err) return Promise.reject(err);
         if (i >= n) return enc.flush().then(function () { enc.close(); mux.finalize(); return new Uint8Array(mux.target.buffer); });
         if (enc.encodeQueueSize > 8) return new Promise(function (r) { setTimeout(r, 4); }).then(paso);
-        dvCuadro(c, i / DV.fps, d, L, TX);
-        var f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / DV.fps), duration: Math.round(1e6 / DV.fps) });
-        enc.encode(f, { keyFrame: i % (DV.fps * 2) === 0 }); f.close(); i++;
+        v.cuadro(c, i / v.fps);
+        var f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / v.fps), duration: Math.round(1e6 / v.fps) });
+        enc.encode(f, { keyFrame: i % (v.fps * 2) === 0 }); f.close(); i++;
         if (avance && i % 15 === 0) avance(i / n);
         return (i % 10 === 0 ? new Promise(function (r) { setTimeout(r, 0); }) : Promise.resolve()).then(paso);
       }
       return paso();
     });
   }
+  // ===== Búsqueda interna: video para cartelera digital (1080 × 1920, 30,3 s, MP4 H.264), como los videos de Jony de noviembre y diciembre.
+  // bvArmado(d) calcula una sola vez los textos y sus lugares; bvCuadro(c, t, A) dibuja el instante t: lo usan la vista previa y el .mp4.
+  // Tiempos: todo entra en los primeros 1,8 s; el marco del QR da una vuelta cada 5 s y los anillos de Somos COTO cada 6 s;
+  // la línea de BUSCANDO se va a los 19 s y desde 29,2 s salen los textos y la pieza se corre a la izquierda hasta quedar en negro (así engancha con el video siguiente).
+  var BV = { W: 1080, H: 1920, fps: 60, dur: 1820 / 60, sale: 29.2, lila: "#A97EB2", caja: "#443B4A", ambar: "#F4BB50", dorado: "#CEA34E", banda: "#F2ECF3", gris: "#5F5B63" };
+  var bvArmando = false, bvAvisoTxt = "", bvQRImg = null, bvQRSrc = "", bvCtx = null, bvPausa = null, bvT0 = 0, bvRaf = 0;
+  function bvAncho(t, f) { if (!bvCtx) bvCtx = document.createElement("canvas").getContext("2d"); bvCtx.font = f; return bvCtx.measureText(t).width; }
+  function bvLim(x) { return Math.max(0, Math.min(1, x)); }
+  function bvSale(x) { return 1 - Math.pow(1 - bvLim(x), 4); }           // llega rápido y frena
+  function bvIda(x) { x = bvLim(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function bvRebote(x) { x = bvLim(x); return 1 + 2.1 * Math.pow(x - 1, 3) + 1.1 * Math.pow(x - 1, 2); }  // se pasa apenas y vuelve
+  // palabras con su x: tramos = [[texto, fuente, color], …] cortados al ancho -> renglones de { x, w, t, f, c }
+  function bvPalabras(tramos, ancho) {
+    var out = [[]], x = 0;
+    tramos.forEach(function (tr) {
+      String(tr[0]).split(/(\s+)/).forEach(function (p) {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { if (x) x += bvAncho(" ", tr[1]); return; }
+        var w = bvAncho(p, tr[1]), l = out[out.length - 1], pega = l.length && Math.abs(l[l.length - 1].x + l[l.length - 1].w - x) < .01;  // sin espacio antes: es la misma palabra (comillas de la referencia)
+        if (l.length && x + w > ancho && !pega) { out.push(l = []); x = 0; }
+        l.push({ x: x, w: w, t: p, f: tr[1], c: tr[2] }); x += w;
+      });
+    });
+    return out;
+  }
+  // el título: el primer renglón pasa por arriba de la caja de Horario y Lugar; los que siguen tienen que entrar al costado
+  function bvTitulo(tit, conCaja) {
+    var corto = conCaja ? 490 : 960, i, fs, f, ls;
+    function entra(l, f) { return l.every(function (t, j) { return bvAncho(t, f) <= (j || l.length === 1 ? corto : 960); }); }
+    var propio = tit.split(/\n/).map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean), pal = propio.join(" ").split(" ");
+    for (fs = 65; fs >= 40; fs -= 2.5) {
+      f = "700 " + fs + "px Dosis";
+      if (propio.length < 3 && entra(propio, f)) return { ls: propio, fs: fs };
+      if (bvAncho(propio.join(" "), f) <= corto) return { ls: [propio.join(" ")], fs: fs };
+      for (i = pal.length - 1; i > 0; i--) {
+        if (BI_CORTO_T.test(pal[i - 1])) continue;
+        ls = [pal.slice(0, i).join(" "), pal.slice(i).join(" ")];
+        if (entra(ls, f) && bvAncho(ls[0], f) <= 800) return { ls: ls, fs: fs };
+      }
+      if (bvAncho(propio.join(" "), f) <= 960) return { ls: [propio.join(" ")], fs: fs, alto: true };
+      if (fs <= 47.5) { ls = [pal[0]]; for (i = 1; i < pal.length; i++) { var u = ls.length - 1, q = ls[u] + " " + pal[i]; if (bvAncho(q, f) <= (u ? corto : 960)) ls[u] = q; else { var baja = ls[u].split(" "), cola = []; while (baja.length > 1 && BI_CORTO_T.test(baja[baja.length - 1])) cola.unshift(baja.pop()); ls[u] = baja.join(" "); ls.push(cola.concat(pal[i]).join(" ")); } } if (ls.length < 4 && entra(ls, f)) return { ls: ls, fs: fs }; }
+    }
+    return { ls: ls.slice(0, 3), fs: 40, sobra: true };
+  }
+  // Requisitos y Tareas: 24 px como en los ejemplos; si no entran, primero se aprieta el espacio y después se achica la letra (hasta 19 px)
+  function bvListas(d, conQR) {
+    var bloques = [["REQUISITOS:", biLimpias(d.req)], ["TAREAS:", biLimpias(d.tar)]].filter(function (b) { return b[1].length; }), pr = [], r = null, fs;
+    for (fs = 24; fs >= 19; fs--) [[765, 43.5, 80], [746, 43.5, 78], [746, 39, 70], [746, 35, 64]].forEach(function (p) { pr.push({ fs: fs, y0: p[0], g: p[1] * fs / 24, t: p[2], lp: fs * 1.07, f: "400 " + fs + "px Roboto" }); });
+    for (var i = 0; i < pr.length; i++) {
+      var o = pr[i], y = o.y0, bien = true; r = { fs: o.fs, bl: [] };
+      bloques.forEach(function (b, j) {
+        if (j) y += o.t;
+        var B = { t: b[0], y: y, its: [] }; y += 26 + o.fs;
+        b[1].forEach(function (t, k) {
+          if (k) y += o.g;
+          // si el último renglón queda con una o dos palabras sueltas, se angosta un poco para repartir mejor
+          function cortar(a) {
+            var L = biCortar(t, "rob", o.fs, a, BI_CORTO_T), n = L.length, m = a, M;
+            while (n > 1 && m > a * .72 && bvAncho(L[n - 1], o.f) < a * .3) { m -= 15; M = biCortar(t, "rob", o.fs, m, BI_CORTO_T); if (M.length !== n) break; L = M; }
+            return L;
+          }
+          var ls = cortar(900);
+          if (conQR && ls.some(function (l, n) { return y + n * o.lp > 1284 && 98 + bvAncho(l, o.f) > 715; })) ls = cortar(615);
+          B.its.push({ y: y, ls: ls }); y += (ls.length - 1) * o.lp;
+        });
+        r.bl.push(B);
+      });
+      bien = y <= 1358;
+      r.f = o.f; r.lp = o.lp; r.sobra = !bien; if (bien) break;
+    }
+    return r;
+  }
+  // La entrada del logo de Somos Compromiso es la animación original de Jony (SomosCompromiso.mov), pasada a una lámina de cuadros
+  // blancos con transparencia: 10 por fila, uno por cuadro del video (60 por segundo) hasta el 100 y después uno de cada tres.
+  var BVL = { src: "logo-compromiso-animado.webp", x: 564, y: 35, w: 511, h: 237, desde: 20, n: 115 }, bvLogoImg = null, bvLogoP = null;
+  function bvCargarLogo() {
+    if (!bvLogoP) bvLogoP = new Promise(function (ok, no) { var im = new Image(); im.onload = function () { bvLogoImg = im; ok(); }; im.onerror = function () { bvLogoP = null; no(new Error("sin logo")); }; im.src = BVL.src; });
+    return bvLogoP;
+  }
+  function bvCargarQR() {
+    if (!biQR) { bvQRImg = null; bvQRSrc = ""; return Promise.resolve(); }
+    if (bvQRSrc === biQR && bvQRImg) return Promise.resolve();
+    return new Promise(function (ok) { var src = biQR, im = new Image(); im.onload = function () { bvQRImg = im; bvQRSrc = src; ok(); }; im.onerror = function () { bvQRImg = null; bvQRSrc = ""; ok(); }; im.src = src; });
+  }
+  function bvFuentes() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(["500 48px Montserrat", "900 60px Montserrat", "700 65px Dosis", "400 32px Dosis", "600 32px Dosis", "400 24px Roboto", "500 28px Roboto", "700 32px Roboto"].map(function (f) { return document.fonts.load(f); }));
+  }
+  function bvPie(ref, fs, ancho) {
+    var fn = "400 " + fs + "px Dosis", fb = "600 " + fs + "px Dosis";
+    return bvPalabras(ref ? [["Envianos tu CV con la referencia “", fn, BV.gris], [ref, fb, BV.gris], ["” junto a tu número de legajo y puesto actual.", fn, BV.gris]] : [["Envianos tu CV junto a tu número de legajo y puesto actual.", fn, BV.gris]], ancho);
+  }
+  // las palabras de la cabecera van apenas más anchas que la fuente, como en los videos de Jony
+  function bvAnchas(c, t, f, x, y, w) { c.save(); c.font = f; c.translate(x, y); c.scale(w / c.measureText(t).width, 1); c.fillText(t, 0, 0); c.restore(); }
+  function bvArmado(d) {
+    var tit = String(d.titulo || "").trim(), fecha = biFecha(d.fecha), ref = String(d.ref || "").trim(), A = { fecha: fecha, qr: bvQRImg, L: dvLogoPartes(), caja: null };
+    var pares = [["Horario:", d.horario], ["Lugar:", d.lugar]].filter(function (p) { return String(p[1] || "").trim(); });
+    if (pares.length) {
+      for (var fs = 28; fs >= 20; fs -= 2) {
+        var f = "500 " + fs + "px Roboto", y = 0, filas = [];
+        pares.forEach(function (p, i) { bvPalabras([[p[0] + " ", f, BV.dorado], [String(p[1]).trim(), f, "#FFFFFF"]], 435).forEach(function (l, j) { if (i || j) y += j ? fs * 1.15 : fs * (filas.length > 2 ? 1.75 : 2.03); filas.push({ y: y, l: l }); }); });
+        if (y <= 104) break;
+      }
+      var b0 = 624 + fs * .35 - y / 2; filas.forEach(function (r) { r.y += b0; }); A.caja = { filas: filas, sobra: y > 112 };
+    }
+    var T = bvTitulo(tit, !!A.caja), n = T.ls.length, bs = n === 1 ? [T.alto ? 518 : 550] : n === 2 ? [516, 581] : [490, 541, 592];
+    A.tit = T.ls.map(function (t, i) { return { y: bs[i], l: bvPalabras([[t, "700 " + T.fs + "px Dosis", "#ECE9EF"]], 1e6)[0] || [] }; });
+    A.listas = bvListas(d, !!A.qr);
+    // una referencia muy larga no se puede cortar: se achica el pie hasta que entre al lado del QR
+    for (var fp = 32; fp >= 22; fp -= 2) { A.pie = bvPie(ref, fp, A.qr ? 640 : 900); if (A.pie.length < 4 && A.pie.every(function (l) { var u = l[l.length - 1]; return u.x + u.w <= (A.qr ? 640 : 900); })) break; }
+    bvAvisoTxt = [A.listas.sobra ? "En el video no entra todo: acortá algún requisito o tarea." : "", T.sobra ? "El título no entra en el video: acortalo." : "", A.caja && A.caja.sobra ? "Horario y Lugar son muy largos para el video: acortalos." : "", biQR ? "" : "Falta el QR: el video sale sin él."].filter(Boolean).join(" ");
+    A.rojo = A.listas.sobra || T.sobra || !!(A.caja && A.caja.sobra);
+    return A;
+  }
+  // palabra que llega (k = 0 a 1) desde el costado, con una estela mientras corre
+  function bvVuela(c, p, x, y, k, desde) {
+    if (k <= 0) return;
+    c.font = p.f; c.fillStyle = p.c;
+    if (k >= .995) { c.fillText(p.t, x, y); return; }
+    var dx = desde * (1 - k), e = Math.min(46, Math.abs(dx) * .11) * (desde < 0 ? -1 : 1), n = Math.abs(e) > 2 ? 7 : 1, a = c.globalAlpha;
+    c.globalAlpha = a * (n > 1 ? .24 : 1); for (var i = 0; i < n; i++) c.fillText(p.t, x + dx + e * (n > 1 ? i / (n - 1) - .5 : 0), y); c.globalAlpha = a;
+  }
+  function bvRecorte(c, x, y, w, h, dib) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); dib(); c.restore(); }
+  function bvEscala(c, x, y, k, dib) { if (k <= 0) return; c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y); dib(); c.restore(); }
+  function bvCompromiso(c, t) {
+    var j = Math.floor(t * 60 + .001) - BVL.desde, k = 100 - BVL.desde; if (!bvLogoImg || j < 0) return;
+    if (j > k) j = k + Math.floor((j - k) / 3);
+    j = Math.min(BVL.n - 1, j);
+    var x = (j % 10) * (BVL.w + 2), y = Math.floor(j / 10) * (BVL.h + 2), d = BVL.x + BVL.w;
+    c.drawImage(bvLogoImg, x, y, BVL.w, BVL.h, BVL.x, BVL.y, BVL.w, BVL.h);
+    if (d < BV.W) c.drawImage(bvLogoImg, x + BVL.w - 1, y, 1, BVL.h, d, BVL.y, BV.W - d, BVL.h);  // la animación termina unos píxeles antes del borde: se estira la última columna
+  }
+  function bvCoto(c, t, L, k) {
+    var g = 0, g2 = 0, z = 1, s = 176 / 56.91;
+    [0, 6, 12, 18, 24].forEach(function (t0) { var u = bvLim((t - t0) / 1.9); g += bvIda(u) * Math.PI * 2; g2 += bvIda((t - t0 - .12) / 1.9) * Math.PI * 2; if (u > 0 && u < 1 && t0) z -= Math.sin(u * Math.PI) * .13; });
+    c.save(); c.translate(909, 1779); c.scale(s * k, s * k); c.fillStyle = BI_C.rojo;
+    c.save(); c.scale(z, z); c.translate(-54.5, -54.5); L.letras.forEach(function (x) { c.fill(x.p); }); c.restore();
+    L.anillos.forEach(function (x, i) { c.save(); c.rotate(i % 2 ? g2 : g); c.translate(-54.5, -54.5); if (x.clip) c.clip(x.clip); c.fill(x.p); c.restore(); });
+    c.restore();
+  }
+  function bvMarcoQR(c, t) {
+    // la línea violeta recorre el marco: una vuelta cada 5 s, sale rápido y frena arriba
+    var x = 742, y = 1316, w = 268, h = 267, per = 2 * (w + h), v = Math.max(0, t - .45), n = Math.floor(v / 5), u = bvLim((v - n * 5) / 4.1), av = u < .22 ? 2.2 * u * u : 1 - Math.pow(1 - u, 2.6) * .8935 / Math.pow(.78, 2.6);
+    c.lineJoin = "round"; c.lineWidth = 17; c.strokeStyle = "#EFEDF0"; c.strokeRect(x, y, w, h);
+    c.fillStyle = "#FFFFFF"; c.fillRect(x + 8, y + 8, w - 16, h - 16);
+    c.lineWidth = 16; c.strokeStyle = BI_C.mor; c.setLineDash([360, per - 360]); c.lineDashOffset = 46 - per * (av % 1); c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); c.stroke(); c.setLineDash([]);
+  }
+  function bvCuadro(c, t, A) {
+    var fin = t - BV.sale, sx = fin > .15 ? -1090 * Math.pow(bvLim((fin - .1) / .64), 3.2) : 0;
+    // k de cada palabra: entra con retraso y, al final, se va por donde vino
+    function pal(t0, i, n) { var a = bvSale((t - t0) / .48), b = fin > 0 ? Math.pow(bvLim((fin - .06 * (n - 1 - i)) / .5), 2.4) : 0; return a * (1 - b); }
+    c.globalAlpha = 1; c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = "#000000"; c.fillRect(0, 0, BV.W, BV.H);
+    if (sx <= -1080) return;
+    c.save(); c.translate(sx, 0);
+    c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, 1080, 1920); c.fillStyle = BI_C.mor; c.fillRect(0, 0, 1080, 435); c.fillStyle = BV.lila; c.fillRect(0, 435, 1080, 190);
+    c.save(); c.beginPath(); c.rect(0, 0, 1080, 1920); c.clip();
+    // Estamos buscando, con su línea
+    var sube = 150 * (1 - bvIda((t + .1) / .75));
+    bvRecorte(c, 0, 180, 700, 158, function () { c.fillStyle = "#FFFFFF"; bvAnchas(c, "ESTAMOS", "500 47.5px Montserrat", 55, 256 + sube, 257); c.fillStyle = "#EFECF3"; bvAnchas(c, "BUSCANDO", "900 64px Montserrat", 55, 315 + sube, 431); });
+    var l1 = bvIda((t - .35) / .85), l0 = bvIda((t - 18.6) / .9); c.fillStyle = "#FFFFFF"; if (l1 > l0) c.fillRect(57 + 435 * l0, 343, 435 * (l1 - l0), 8);
+    bvCompromiso(c, t);
+    // el título entra desde la izquierda, primero la última palabra
+    A.tit.forEach(function (r, j) { var n = r.l.length; r.l.forEach(function (p, i) { bvVuela(c, p, 58 + p.x, r.y, pal(.18 + .1 * (n - 1 - i) + .04 * j, n - 1 - i, n), -(200 + p.x + p.w)); }); });
+    if (A.caja) {
+      var cx = 583 + 560 * (1 - bvSale(t / .55)); c.fillStyle = BV.caja; c.fillRect(cx, 544, 1080, 160); c.fillStyle = BV.ambar; c.fillRect(cx - 19, 580, 37, 88);
+      bvRecorte(c, cx + 18, 544, 1080, 160, function () { A.caja.filas.forEach(function (r, j) { r.l.forEach(function (p, i) { bvVuela(c, p, 620 + p.x, r.y, pal(.16 + .08 * i + .12 * j, i, r.l.length), 480 - p.x + 40); }); }); });
+    }
+    // requisitos y tareas: cada renglón sube detrás del anterior
+    A.listas.bl.forEach(function (b, j) {
+      var k = bvSale((t - .02 - .04 * j) / .5), kb = bvRebote((t - .05 - .04 * j) / 1.1), n = 0;
+      c.fillStyle = BV.caja; c.font = "900 31px Montserrat"; c.fillText(b.t, 88 - 330 * (1 - k), b.y); c.fillStyle = "#EECC5D"; c.fillRect(88 - 170 * (1 - kb), b.y + 9, 67, 7.5);
+      b.its.forEach(function (it, q) {
+        var kk = bvSale((t - .24 - Math.min(.11, .55 / b.its.length) * q) / .5), alto = (it.ls.length - 1) * A.listas.lp + A.listas.fs * 1.32, y0 = it.y - A.listas.fs * .98; if (kk <= 0) return;
+        bvRecorte(c, 0, y0, 1080, alto, function () { var dy = alto * (1 - kk); c.fillStyle = "#EECC5D"; c.beginPath(); c.arc(74, it.y - A.listas.fs * .33 + dy, 5.5, 0, 7); c.fill(); c.fillStyle = "#1D1D1B"; c.font = A.listas.f; it.ls.forEach(function (l, m) { c.fillText(l, 98, it.y + m * A.listas.lp + dy); }); });
+      });
+    });
+    var ks = bvRebote((t - .02) / .6);
+    bvEscala(c, 540, 1513, Math.min(1, ks), function () { c.fillStyle = BV.banda; c.fillRect(0, 1390, 1080, 247); });
+    bvEscala(c, 340, 1500, ks, function () {
+      c.fillStyle = BV.gris; c.font = "600 32px Dosis"; c.fillText("¿Te interesa la propuesta?", 56, 1447);
+      A.pie.forEach(function (l, i) { l.forEach(function (p) { c.font = p.f; c.fillStyle = p.c; c.fillText(p.t, 56 + p.x, 1489 + i * 42 - (A.pie.length > 2 ? 4 + i * 6 : 0)); }); });
+      c.fillStyle = BV.gris; c.font = "700 31px Dosis"; var m = "oportunidadeslaborales@coto.com.ar", w = c.measureText(m).width; c.fillText(m, 57, 1600);
+      var x = 57 + w + 17; c.strokeStyle = "#77717C"; c.lineWidth = 3; c.lineJoin = "round"; c.beginPath(); c.roundRect(x, 1574, 45, 31, 3); c.stroke(); c.beginPath(); c.moveTo(x + 2, 1577); c.lineTo(x + 22.5, 1592); c.lineTo(x + 43, 1577); c.stroke();
+    });
+    if (A.qr) bvEscala(c, 876, 1449, ks, function () { bvMarcoQR(c, t); var im = A.qr, r = Math.min(236 / im.width, 236 / im.height), w = im.width * r, h = im.height * r; c.drawImage(im, 876 - w / 2, 1449.5 - h / 2, w, h); });
+    if (A.fecha) {
+      var fx = -580 * (1 - bvSale((t - .02) / .6)); c.fillStyle = BV.caja; c.fillRect(fx, 1686, 536, 187); c.fillStyle = BV.ambar; c.fillRect(fx + 521, 1728, 36, 104);
+      bvRecorte(c, 0, 1686, Math.max(0, 519 + fx), 187, function () {
+        var r1 = bvPalabras([["Tenés tiempo hasta el", "500 33px Roboto", "#FFFFFF"]], 1e6)[0], r2b = bvPalabras([[A.fecha, "700 32px Roboto", BV.dorado]], 1e6)[0];
+        r1.forEach(function (p, i) { bvVuela(c, p, 82 + p.x, 1770, pal(.2 + .09 * i, i, 4), -(120 + p.x + p.w)); }); r2b.forEach(function (p, i) { bvVuela(c, p, 82 + p.x, 1823, pal(.42 + .09 * i, i, 3), -(120 + p.x + p.w)); });
+      });
+    }
+    bvCoto(c, t, A.L, ks);
+    c.restore(); c.restore();
+  }
+  // vista previa: la misma animación, en chico; se toca para frenarla
+  function bvVistaHTML() {
+    return '<p id="bi-aviso" class="bi-aviso"' + (bvAvisoTxt ? '' : ' hidden') + '>' + esc(bvAvisoTxt) + '</p><div class="bi-prev-cab"><h4>Video</h4><span class="bi-pz-e" id="bv-est"></span></div>' +
+      '<div class="bi-prev"><div class="bi-lienzo" style="--bi-ar:1080 / 1920;--bi-r:.5625;--bi-mh:max(420px, calc(100vh - 390px))"><canvas id="bv-lienzo" class="bv-lienzo" width="540" height="960" data-act="bv-pausa" role="img" aria-label="Vista previa del video"></canvas></div></div>' +
+      '<div class="bv-mando"><button type="button" class="boton suave chico" data-act="bv-pausa" id="bv-pausa">Pausar</button><button type="button" class="boton suave chico" data-act="bv-inicio">Desde el principio</button><span class="nota" id="bv-seg"></span></div>' +
+      '<p class="nota" style="margin:0">Se baja aparte del .zip: 1080 × 1920, 30 segundos, sin sonido. Sirve para Central y Sucursales.</p>';
+  }
+  function bvMostrar() {
+    var cv = document.getElementById("bv-lienzo"); cancelAnimationFrame(bvRaf); if (!cv) return;
+    Promise.all([bvFuentes().catch(function () {}), bvCargarQR(), bvCargarLogo().catch(function () {})]).then(function () {
+      if (!cv.isConnected) return;
+      var c = cv.getContext("2d", { alpha: false }), A = bvArmado(biForm()), av = document.getElementById("bi-aviso"), es = document.getElementById("bv-est"), sg = document.getElementById("bv-seg"), bp = document.getElementById("bv-pausa"), ult = "";
+      if (av) { av.textContent = bvAvisoTxt; av.hidden = !bvAvisoTxt; }
+      if (es) es.innerHTML = '<span class="bi-punto ' + (A.rojo ? "rojo" : A.listas.fs < 24 ? "ambar" : "verde") + '" aria-hidden="true"></span>' + (A.rojo ? "No entra: acortá algo" : A.listas.fs < 24 ? "Entra achicando la letra" : "Entra bien");
+      if (bvPausa === null && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) bvPausa = 5;
+      if (!bvT0) bvT0 = performance.now();
+      cancelAnimationFrame(bvRaf);
+      (function cuadro() {
+        if (!cv.isConnected) return;
+        var t = bvPausa !== null ? bvPausa : ((performance.now() - bvT0) / 1000) % BV.dur, k = bvPausa + "|" + (bvPausa === null ? t : "");
+        if (k !== ult) { ult = k; c.setTransform(.5, 0, 0, .5, 0, 0); bvCuadro(c, t, A); if (sg) sg.textContent = Math.floor(t) + " s de 30"; if (bp) bp.textContent = bvPausa === null ? "Pausar" : "Seguir"; }
+        bvRaf = requestAnimationFrame(cuadro);
+      })();
+    });
+  }
+  function bvPausar() { var a = performance.now(); if (bvPausa === null) bvPausa = ((a - bvT0) / 1000) % BV.dur; else { bvT0 = a - bvPausa * 1000; bvPausa = null; } }
+  function biVideoBajar(b) {
+    var d = biForm();
+    if (!biTieneDatos(d)) { avisar("Completá los datos antes de armar el video."); return; }
+    if (bvArmando) return; bvArmando = true;
+    var nombre = biBase() + "_Cartelera.mp4", txt = b ? b.textContent : "";
+    function boton() { var x = document.getElementById("bi-video"); return x || b; }
+    if (b) { b.disabled = true; b.textContent = "Armando el video…"; }
+    Promise.all([bvFuentes(), bvCargarQR(), bvCargarLogo()]).then(function () {
+      var A = bvArmado(JSON.parse(JSON.stringify(d)));
+      return dvCodificar({ W: BV.W, H: BV.H, fps: BV.fps, dur: BV.dur, codec: "avc1.64002a", bitrate: 6e6, cuadro: function (c, t) { bvCuadro(c, t, A); } }, function (p) { var x = boton(); if (x) { x.disabled = true; x.textContent = "Armando el video… " + Math.round(p * 100) + "%"; } });
+    }).then(function (u) {
+      return downloadsNS.save({ filename: nombre, data: new Blob([u], { type: "video/mp4" }) }).then(function () { biAnotarHecha(); biTareaBajada(nombre); });
+    }).then(null, function (e) {
+      avisar(e && /WebCodecs|H\.264/.test(e.message) ? "Este navegador no puede armar el video: probá con Chrome o Edge actualizados." : "No se pudo armar el video.");
+    }).then(function () { bvArmando = false; var x = boton(); if (x && x.isConnected) { x.disabled = false; x.textContent = txt || "Bajar el video (.mp4)"; } });
+  }
+
   function donVideoBajar(b) {
     var d = donForm();
     if (!donTieneDatos(d)) { avisar("Completá los datos antes de armar el video."); return; }
@@ -7407,7 +7656,10 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     if (false) {}
     else if (act === "bi-sumar") { var bl = biForm()[b.dataset.l]; bl.push(""); biRepintar(b.dataset.l, bl.length - 1, false); }
     else if (act === "bi-quitar") { var bq = biForm()[b.dataset.l], bqi = +b.dataset.i, bqt = bq[bqi]; bq.splice(bqi, 1); if (!bq.length) bq.push(""); biGuardar(); pintarCuerpo("mesa"); if (String(bqt || "").trim()) { var bqk = b.dataset.l; avisarAccion("Renglón quitado.", "Deshacer", function () { var l2 = biForm()[bqk]; if (l2.length === 1 && !l2[0]) l2[0] = bqt; else l2.splice(Math.min(bqi, l2.length), 0, bqt); biGuardar(); pintarCuerpo("mesa"); }); } }
-    else if (act === "bi-vista") { biVista(b.dataset.v); }
+    else if (act === "bi-vista") { if (b.dataset.v === "video") { bvT0 = 0; bvPausa = null; } biVista(b.dataset.v); }
+    else if (act === "bi-video") { biVideoBajar(b); }
+    else if (act === "bv-pausa") { bvPausar(); }
+    else if (act === "bv-inicio") { bvT0 = performance.now(); bvPausa = null; }
     else if (act === "bi-tam") {
       var dt = biForm(), tt = biTamA4(dt);
       if (b.dataset.v === "auto") tt = BI_TAM_DEF; else tt = Math.min(BI_TAM_MAX, Math.max(BI_TAM_MIN, Math.round((tt + (b.dataset.v === "mas" ? 0.5 : -0.5)) * 2) / 2));
@@ -7455,7 +7707,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
 
 </script>
 <!-- Versión de la página: se sube en cada cambio que se mergea (ver CLAUDE.md), así se sabe si ya llegó -->
-<div id="pl-version" aria-label="Versión de la página">v1.34</div>
+<div id="pl-version" aria-label="Versión de la página">v1.35</div>
 <style>#pl-version { position: fixed; right: 8px; bottom: 6px; z-index: 5; font: 600 10px/1.2 Montserrat, system-ui, sans-serif; letter-spacing: .03em; color: #8a8494; opacity: .75; pointer-events: none; user-select: none; } @media print { #pl-version { display: none; } }</style>
 <script src="/plataforma.js"></script>
 <script>
