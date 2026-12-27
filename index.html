@@ -1862,6 +1862,57 @@ html.pf-on .ph-main>.pl-rec-cab{padding-right:0}
   html.pf-on .pl-v2-h2{font-size:19px}
   html.pf-on .ph-ejs{display:none}
 }
+
+/* ===== v2.0 (ronda 5): editor como los bocetos ===== */
+@media (min-width:821px){
+  html.pf-on body{background:#efefef}
+  html.pf-on #pagina,html.pf-on .ph-app{background:transparent!important}
+}
+html.pf-on #aviso{position:fixed;top:auto;bottom:calc(24px + var(--pf-abajo,0px));left:calc(50% + var(--pf-izq,0px) / 2);right:auto;transform:translateX(-50%);margin:0;background:#191919;color:#fff;border:0;padding:12px 22px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1100}
+html.pf-on #aviso button{color:#ff9d92}
+html.pf-on .pl-v2ed{--acento:var(--pl-c);--primario:var(--pl-c);--oscuro:color-mix(in srgb,var(--pl-c) 80%,#000)}
+html.pf-on .pl-v2ed .pl-panel-t{background-image:linear-gradient(var(--pl-c),var(--pl-c))}
+html.pf-on .pl-v2ed .bi-cab h3{background-image:linear-gradient(var(--pl-c),var(--pl-c))!important}
+.pl-v2-tag{display:none}
+html.pf-on .pl-v2ed .pl-v2-tag{display:inline-flex;align-items:center;gap:7px;align-self:center;background:color-mix(in srgb,var(--pl-c) 15%,#fff);color:#191919;border-radius:999px;padding:5px 13px 5px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+html.pf-on .pl-v2ed .pl-v2-tag i{width:10px;height:10px;border-radius:50%;background:var(--pl-c)}
+.pl-v2-baj{display:flex;gap:12px;margin-left:auto;align-self:flex-end;flex-wrap:wrap;justify-content:flex-end}
+html.pf-on .pl-v2-baj .boton{min-height:44px;padding:0 22px;border-radius:999px;font-weight:700;background:#fff;color:#191919;border:0;box-shadow:0 6px 18px rgba(25,25,25,.10)}
+html.pf-on .pl-v2-baj .boton::before{content:"";width:16px;height:16px;margin-right:8px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v13M6 11l6 6 6-6M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v13M6 11l6 6 6-6M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
+html.pf-on .pl-v2-baj .boton{display:inline-flex;align-items:center}
+html.pf-on .pl-v2-baj .boton.pl-v2-prim{background:var(--pl-c);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--pl-c) 35%,transparent)}
+html.pf-on .pl-v2ed .pl-p-datos .bi-bajar{border-top:1px solid #eee;margin-top:14px;padding-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+html.pf-on .pl-v2ed .pl-p-datos .bi-bajar .bi-nom{flex:1 0 100%}
+html.pf-on .pl-v2ed .pl-p-datos [data-act="pl-revisar"]{background:none!important;border:0;box-shadow:none;color:var(--pl-c);padding:0;min-height:0;font-weight:700;font-size:13.5px}
+html.pf-on .pl-v2ed .pl-v2-gb{display:flex;align-items:center;gap:0;margin:0}
+html.pf-on .pl-v2ed .pl-v2-gb .pl-est{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.pf-on .pl-v2ed .pl-v2-gb #pl-guardar{background:none!important;border:0;box-shadow:none;color:#666;padding:0;min-height:0;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+html.pf-on .pl-v2ed .pl-v2-gb #pl-guardar::before{content:"";width:8px;height:8px;border-radius:50%;background:#e3a21a}
+html.pf-on .pl-v2ed .pl-v2-gb .pl-est.ok + #pl-guardar::before{background:#4f9e38}
+
+html.pf-on .pl-v2ed .bi-blq-cab h4,html.pf-on .pl-v2ed .bi-ver-cab h4,html.pf-on .pl-v2ed .bi-prev-cab h4,html.pf-on .pl-v2ed .pl-panel h4,html.pf-on .pl-v2ed .pl-panel h5{background-image:linear-gradient(var(--pl-c),var(--pl-c))!important}
+html.pf-on .pl-v2ed .ing-av.falta,html.pf-on .pl-v2ed .ing-av{border-color:var(--pl-c)!important;background:color-mix(in srgb,var(--pl-c) 12%,#fff);color:var(--pl-c)!important}
+html.pf-on .pl-v2ed .ing-av svg{color:var(--pl-c);stroke:currentColor}
+@media (min-width:1180px){
+  html.pf-on .pl-v2ed>.bi-cab{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"volver volver . ." "tit tag . baj";padding-right:0;padding-top:36px;margin-bottom:22px;align-items:end}
+  html.pf-on .pl-v2ed>.bi-cab .pl-v2-tag{grid-area:tag;align-self:center;margin:0 0 10px 14px}
+  html.pf-on .pl-v2ed>.bi-cab .pl-v2-baj{grid-area:baj;margin:0 0 4px}
+}
+html.pf-on .pl-v2ed .pl-p-vista .bi-pill[aria-pressed="true"]{background:var(--pl-c)}
+html.pf-on .pl-v2ed .bi-chip[aria-pressed="true"]{background:var(--pl-c);border-color:var(--pl-c)}
+@media (max-width:820px){
+  html.pf-on .bi-ed>.bi-cab,html.pf-on .ing-ed>.bi-cab{padding-right:0;grid-template-areas:"volver acc" "tit tit"}
+  html.pf-on .bi-ed>.bi-cab .bi-volver,html.pf-on .ing-ed>.bi-cab .bi-volver{white-space:nowrap}
+  html.pf-on .bi-cab .pl-acc{align-self:center;margin-bottom:0}
+}
+@media (max-width:820px){html.pf-on .bi-ed>.bi-cab h3,html.pf-on .ing-ed>.bi-cab h3{font-size:34px}}
+@media (min-width:1180px){
+  html.pf-on .pl-v2ed .pl-dos{align-items:stretch}
+  html.pf-on .pl-v2ed .pl-panel{min-height:calc(100vh - 205px)}
+  html.pf-on .pl-v2ed .pl-p-datos{display:flex;flex-direction:column}
+  html.pf-on .pl-v2ed .pl-p-datos>.bi-pie{margin-top:auto}
+}
+@media (min-width:821px){html.pf-on #aviso{left:auto;right:28px;transform:none;bottom:24px;max-width:min(420px,calc(100% - 56px))}}
 </style>
 </head>
 <body>
@@ -3808,6 +3859,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     Array.prototype.forEach.call(c.querySelectorAll("form input[id], form textarea[id], form select[id]"), function (i) { if (i.value) valores[i.id] = i.value; });
     var scroll = c.scrollTop;
     c.innerHTML = cuerpoPlantillas();
+    plV2Post(c);
     Object.keys(valores).forEach(function (k) { var n = document.getElementById(k); if (n) n.value = valores[k]; });
     if (foco) { var n = document.getElementById(foco.id); if (n) { n.focus(); try { n.setSelectionRange(foco.a, foco.b); } catch (e) {} } }
     c.scrollTop = scroll;
@@ -7756,6 +7808,32 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     if (envModo() && envSes) setTimeout(function () { envCargar(true); }, 1500);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && envModo() && envSes && !envCargando) envCargar(true); });
   })();
+  /* v2.0: con el editor abierto en la compu, como en los bocetos: color del valor en la interfaz (no en la pieza), su etiqueta junto al título,
+     las descargas arriba a la derecha, «Enviar a Diseño» y «Guardar borrador» al pie, y el menú común sigue mostrando Crear nuevo, Envíos… */
+  function plNavHTML(activo) {
+    var nb = plBorItems().length, ne = plEnviados().length, nr = arcLista().length;
+    function nav(v, t, cnt) { return '<button type="button" class="ph-nav" data-act="pl-ir" data-v="' + v + '"' + (activo === v ? ' aria-current="page"' : '') + '><span class="lbl">' + t + '</span>' + (cnt === null ? '' : '<span class="cnt">' + cnt + '</span>') + '</button>'; }
+    return '<aside class="ph-side pl-side-ed" hidden><nav aria-label="Secciones">' + nav("inicio", "Crear nuevo", null) + nav("envios", "Envíos", ne) + (envModo() ? nav("recibidos", "Recibidos", envNuevos() || null) : '') + nav("borradores", "Borradores", nb) + nav("repositorio", "Archivados", nr) + '</nav></aside>';
+  }
+  function plV2Post(c) {
+    if (!document.documentElement.classList.contains("pf-on") || !plMiNombre() || !plEnEditor()) return;
+    if (!c.querySelector(".ph-side")) c.insertAdjacentHTML("beforeend", plNavHTML("inicio"));
+    var ed = c.querySelector(".bi"), p = null, k = plantillaSel();
+    PL_V2.forEach(function (x) { if (x[0] === k) p = x; });
+    if (!ed || !p) return;
+    ed.classList.add("pl-v2ed"); ed.style.setProperty("--pl-c", p[3]);
+    var cab = ed.querySelector(".bi-cab"), h3 = cab && cab.querySelector("h3");
+    if (!plDos()) return;
+    if (h3 && !cab.querySelector(".pl-v2-val")) h3.insertAdjacentHTML("afterend", '<span class="pl-v2-val pl-v2-tag"><i></i>' + esc(p[4]) + '</span>');
+    var baj = ed.querySelector(".pl-p-datos .bi-bajar"), acc = cab && cab.querySelector(".pl-acc");
+    if (!baj || !cab) return;
+    var arr = cab.querySelector(".pl-v2-baj") || cab.appendChild(Object.assign(document.createElement("div"), { className: "pl-v2-baj" }));
+    var bs = Array.prototype.filter.call(baj.querySelectorAll("button.boton"), function (b) { return b.dataset.act !== "pl-revisar"; });
+    var zip = bs.filter(function (b) { return /zip/.test(b.dataset.act || "") || /-bajar$/.test(b.dataset.act || ""); })[0];
+    bs.forEach(function (b) { if (b !== zip) arr.appendChild(b); });
+    if (zip) { zip.classList.remove("suave"); zip.classList.add("pl-v2-prim"); arr.appendChild(zip); }
+    if (acc) { var g = acc.querySelector("#pl-guardar"); if (g) g.textContent = "Guardar borrador"; acc.classList.add("pl-v2-gb"); baj.appendChild(acc); }
+  }
   function plShell(activo, contenido) {
     var nb = plBorItems().length, ne = plEnviados().length, nr = arcLista().length, nom = plMiNombre(), mini = plMenuMini();
     function nav(v, t, ic, cnt) { return '<button type="button" class="ph-nav' + (cnt ? ' con' : '') + '" data-act="pl-ir" data-v="' + v + '" data-tip="' + t + (cnt === null ? '' : ' · ' + cnt) + '" aria-label="' + t + (cnt === null ? '' : ', ' + cnt) + '"' + (activo === v ? ' aria-current="page"' : '') + '>' + ic + '<span class="lbl">' + t + '</span>' + (cnt === null ? '' : '<span class="cnt">' + cnt + '</span>') + '</button>'; }
