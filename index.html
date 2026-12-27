@@ -1499,7 +1499,7 @@ body { overflow: hidden; }
 /* estética Somos Coto: blanco y rojo (#E73630) */
 :root {
   --fondo: #f6f4f3; --punto: #e6e1df; --panel: #ffffff; --borde: #e0dad7; --burbuja: #f1eceb;
-  --acento: #e73630; --primario: #e73630; --oscuro: #b8231e; --texto: #2a1f1e; --suave: #6f6563; --tenue: #7a706e;
+  --acento: #e64535; --primario: #e64535; --oscuro: #c4301f; --texto: #2a1f1e; --suave: #6f6563; --tenue: #7a706e;
   --verde: #2f9e44; --ambar: #d98a00; --rojo: #b3261e; --blanco: #ffffff; --sombra: rgba(40,20,20,.18);
   color-scheme: light;
 }
@@ -1710,6 +1710,17 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
 
 
 
+
+/* ===== v2.0: el rojo oficial (#E64535), botones píldora y esquinas redondeadas.
+   Solo la interfaz: las piezas (logos, bandas, colores de cada plantilla) no cambian. */
+.boton, .ph-btn, .ph-caja .ph-btn, .ph-fil, .pl-est, .chip, .ph-chips span, .pestanas button, #pagina > header .pl-hbtn, #aviso { border-radius: 999px; }
+.campo, input.campo, select.campo, textarea.campo, .ph-in { border-radius: 12px; }
+.pl-caja { border-radius: 26px; }
+.pl-lado .pl-caja { border-radius: 26px 0 0 26px; }
+.pl-resumen, .pl-env-it, .gr-fila, .ph-ej, .ing-fila, .bi-pz, .bi-sug, .bi-tarea { border-radius: 14px; }
+.ph-card { border-radius: 22px; }
+.ph-mini, .ph-vacio, .bi-zona, .bi-pop, .ventana { border-radius: 18px; }
+.boton:not(.peligro):not(.sec) { box-shadow: 0 8px 20px rgba(230,69,53,.22); }
 </style>
 <link rel="stylesheet" href="/plataforma.css">
 <style>
@@ -4146,7 +4157,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       '<span class="bi-mini-t"><small>Mailing</small><span class="bi-mini-e" id="ing-mini-est">' + ingEstHTML(true) + '</span><b>Ver grande ›</b></span></button>') +
       '<div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="ing-f-nombre">Nombre de los archivos</label><button type="button" class="bi-chip" data-act="ing-nom-auto" id="ing-nom-auto"' + (ingNomPropio() ? '' : ' hidden') + '>Usar el automático</button></div>' +
       '<input class="campo" id="ing-f-nombre" data-ing-nom="1" value="' + esc(d.nombre || ingBaseAuto()) + '" placeholder="' + esc(ingBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="ing-bajar-zip" id="ing-zip"' + (ingArmando ? ' disabled' : '') + '>' + (ingArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button><button type="button" class="boton suave" data-act="ing-bajar-img">Bajar el .png</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="ing-bajar-zip" id="ing-zip"' + (ingArmando ? ' disabled' : '') + '>' + (ingArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button><button type="button" class="boton suave" data-act="ing-bajar-img">Bajar el .png</button></div></div>';
   }
   // acomodar la foto: el círculo grande se arrastra, el tamaño va con la barra (o + y −) y las flechas la mueven de a 1 pt (con Mayús, de a 5)
   function ingFotoGrandeSVG(f, m) {
@@ -4960,7 +4971,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
       '<span class="bi-mini-t"><small>A4 color</small><span class="bi-mini-e" id="bi-mini-est"><span class="bi-punto ' + biEst.c + '" aria-hidden="true"></span>' + esc(biEst.txt) + '</span><b>Ver grande ›</b></span></button>') +
       '<div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="bi-f-nombre">Nombre de los archivos</label><button type="button" class="bi-chip" data-act="bi-nom-auto" id="bi-nom-auto"' + (biNomPropio() ? '' : ' hidden') + '>Usar el automático</button></div>' +
       '<input class="campo" id="bi-f-nombre" data-bi-nom="1" value="' + esc(d.nombre || biBaseAuto()) + '" placeholder="' + esc(biBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button>' + (S.biVista === "video" ? '' : '<button type="button" class="boton suave" data-act="bi-bajar-img">Bajar el .' + ((S.biVista || "mail") === "mail" ? "png" : "jpg") + '</button>') + '<button type="button" class="boton suave" data-act="bi-video" id="bi-video"' + (bvArmando ? ' disabled' : '') + '>' + (bvArmando ? 'Armando el video…' : 'Bajar el video (.mp4)') + '</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="bi-bajar-zip" id="bi-zip"' + (biArmando ? ' disabled' : '') + '>' + (biArmando ? 'Armando el .zip…' : 'Bajar el .zip') + '</button>' + (S.biVista === "video" ? '' : '<button type="button" class="boton suave" data-act="bi-bajar-img">Bajar el .' + ((S.biVista || "mail") === "mail" ? "png" : "jpg") + '</button>') + '<button type="button" class="boton suave" data-act="bi-video" id="bi-video"' + (bvArmando ? ' disabled' : '') + '>' + (bvArmando ? 'Armando el video…' : 'Bajar el video (.mp4)') + '</button></div></div>';
   }
   function biPasoRefrescar() {
     var c = "bi-punto " + biEst.c;
@@ -5953,7 +5964,7 @@ function gAuto(w, h, cab) {
         gradMem[id] = { b: file, n: file.name || "foto" };
         p.foto = { k: id, n: file.name || "foto", w: w, h: h, href: cv.toDataURL("image/png"), s: a.s, x: a.x, y: a.y, auto: true, fondo: !cab };
         gradGuardar(); pintarCuerpo("mesa");
-        if (!cab) avisar("Esa foto parece tener fondo: la dejé encuadrada en el círculo. Jony la recorta.");
+        if (!cab) avisar("Esa foto parece tener fondo: la dejé encuadrada en el círculo. Diseño la recorta.");
       } catch (e) { avisar("No pude leer esa foto."); }
       URL.revokeObjectURL(url); gradCargando--;
     };
@@ -5987,7 +5998,7 @@ function gAuto(w, h, cab) {
     return d.personas.filter(function (p) { return p.foto; }).map(function (p) {
       var i = d.personas.indexOf(p), B = function (a, t, v) { return '<button type="button" class="boton suave chico" data-act="grad-foto" data-i="' + i + '" data-v="' + a + '" aria-label="' + v + '">' + t + '</button>'; };
       return '<div class="gr-aj"><span>Foto de ' + esc(gradNomCorto(p, i)) + '</span>' + B("menos", "−", "Más chica") + B("mas", "+", "Más grande") + B("izq", "◀", "A la izquierda") + B("arr", "▲", "Arriba") + B("aba", "▼", "Abajo") + B("der", "▶", "A la derecha") + B("auto", "Auto", "Ubicar sola") + '</div>' +
-        (p.foto.fondo ? '<p class="nota" style="margin:0">Esa foto tiene fondo: Jony la recorta.</p>' : '');
+        (p.foto.fondo ? '<p class="nota" style="margin:0">Esa foto tiene fondo: Diseño la recorta.</p>' : '');
     }).join("");
   }
   function gradVistaHTML(d) {
@@ -5995,7 +6006,7 @@ function gAuto(w, h, cab) {
   }
   function gradPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="grad-f-nombre">Nombre de los archivos</label></div><input class="campo" id="grad-f-nombre" data-grad-nom="1" value="' + esc(d.nombre || gradBaseAuto()) + '" placeholder="' + esc(gradBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="grad-bajar-img">Bajar el .png</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="grad-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="grad-bajar-img">Bajar el .png</button></div></div>';
   }
   function gradEditorHTML() {
     var d = gradForm(), paso = biPaso(); gradCargarFuentes();
@@ -6217,7 +6228,7 @@ function nAuto(w, h, cab) {
         nacMem[id] = { b: file, n: file.name || "foto" };
         p.foto = { k: id, n: file.name || "foto", w: w, h: h, href: cv.toDataURL("image/png"), s: a.s, x: a.x, y: a.y, auto: true, fondo: !cab };
         nacGuardar(); pintarCuerpo("mesa");
-        if (!cab) avisar("Esa foto parece tener fondo: la dejé encuadrada en el círculo. Jony la recorta.");
+        if (!cab) avisar("Esa foto parece tener fondo: la dejé encuadrada en el círculo. Diseño la recorta.");
       } catch (e) { avisar("No pude leer esa foto."); }
       URL.revokeObjectURL(url); nacCargando--;
     };
@@ -6251,7 +6262,7 @@ function nAuto(w, h, cab) {
     return d.personas.filter(function (p) { return p.foto; }).map(function (p) {
       var i = d.personas.indexOf(p), B = function (a, t, v) { return '<button type="button" class="boton suave chico" data-act="nac-foto" data-i="' + i + '" data-v="' + a + '" aria-label="' + v + '">' + t + '</button>'; };
       return '<div class="gr-aj"><span>Foto de ' + esc(nacNomCorto(p, i)) + '</span>' + B("menos", "−", "Más chica") + B("mas", "+", "Más grande") + B("izq", "◀", "A la izquierda") + B("arr", "▲", "Arriba") + B("aba", "▼", "Abajo") + B("der", "▶", "A la derecha") + B("auto", "Auto", "Ubicar sola") + '</div>' +
-        (p.foto.fondo ? '<p class="nota" style="margin:0">Esa foto tiene fondo: Jony la recorta.</p>' : '');
+        (p.foto.fondo ? '<p class="nota" style="margin:0">Esa foto tiene fondo: Diseño la recorta.</p>' : '');
     }).join("");
   }
   function nacVistaHTML(d) {
@@ -6259,7 +6270,7 @@ function nAuto(w, h, cab) {
   }
   function nacPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="nac-f-nombre">Nombre de los archivos</label></div><input class="campo" id="nac-f-nombre" data-nac-nom="1" value="' + esc(d.nombre || nacBaseAuto()) + '" placeholder="' + esc(nacBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="nac-bajar-img">Bajar el .png</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="nac-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="nac-bajar-img">Bajar el .png</button></div></div>';
   }
   function nacEditorHTML() {
     var d = nacForm(), paso = biPaso();
@@ -6444,7 +6455,7 @@ function dSVG(d, logo, hero) {
   }
   function donPieHTML(d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="don-f-nombre">Nombre de los archivos</label></div><input class="campo" id="don-f-nombre" data-don-arch="1" value="' + esc(d.arch || donBaseAuto()) + '" placeholder="' + esc(donBaseAuto()) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="don-bajar-img">Bajar el .png</button><button type="button" class="boton suave" data-act="don-video" title="Video vertical de 20 segundos para las carteleras de Sucursal">Video para Sucursal (.mp4)</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="don-bajar">Bajar el .zip</button><button type="button" class="boton suave" data-act="don-bajar-img">Bajar el .png</button><button type="button" class="boton suave" data-act="don-video" title="Video vertical de 20 segundos para las carteleras de Sucursal">Video para Sucursal (.mp4)</button></div></div>';
   }
   function donEditorHTML() {
     var d = donForm(), paso = biPaso();
@@ -6974,7 +6985,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function extVistaHTML(k, d) { return '<div class="bi-ver ing-ver"><div class="bi-prev-cab"><h4>Mailing</h4></div><div class="bi-prev ing-prev"><div id="ext-prev" class="bi-svg">' + extSVGde(k, d) + '</div></div></div>'; }
   function extPieHTML(k, d) {
     return '<div class="bi-pie"><div class="bi-bajar"><div class="l bi-nom"><div class="bi-hor-cab"><label for="ext-f-nombre">Nombre de los archivos</label></div><input class="campo" id="ext-f-nombre" data-ext-arch="1" data-k="' + k + '" value="' + esc(d.arch || extBaseAuto(k)) + '" placeholder="' + esc(extBaseAuto(k)) + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>' +
-      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Jony</button><button type="button" class="boton suave" data-act="ext-bajar" data-k="' + k + '">Bajar el .zip</button><button type="button" class="boton suave" data-act="ext-bajar-img" data-k="' + k + '">Bajar el .png</button></div></div>';
+      '<button type="button" class="boton" data-act="pl-revisar">Enviar a Diseño</button><button type="button" class="boton suave" data-act="ext-bajar" data-k="' + k + '">Bajar el .zip</button><button type="button" class="boton suave" data-act="ext-bajar-img" data-k="' + k + '">Bajar el .png</button></div></div>';
   }
   function extEditorHTML(k) {
     var d = extForm(k), paso = biPaso();
@@ -7050,12 +7061,12 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   var repoConfirma = null;
   function plRepoFila(x) {
     var conf = repoConfirma === x.id;
-    return '<div class="ph-fil"><div><b>' + esc(x.t) + '</b><span>' + esc(gradPlNombre(x.pl)) + ' · terminada ' + esc(plCuando(x.f)) + (x.m ? ' · mandada a Jony' : ' · sin mandar') + '</span></div>' +
+    return '<div class="ph-fil"><div><b>' + esc(x.t) + '</b><span>' + esc(gradPlNombre(x.pl)) + ' · terminada ' + esc(plCuando(x.f)) + (x.m ? ' · mandada a Diseño' : ' · sin mandar') + '</span></div>' +
       '<button type="button" class="ph-btn" data-act="pl-repo-abrir" data-id="' + esc(x.id) + '">Abrir una copia</button><button type="button" class="ph-btn ' + (conf ? 'peligro' : 'claro') + '" data-act="pl-repo-borrar" data-id="' + esc(x.id) + '">' + (conf ? 'Sí, borrar' : 'Borrar') + '</button></div>';
   }
   function plRepoHTML() {
     var l = repoLista();
-    return plShell("repositorio", '<div><h1>Repositorio</h1><p class="ph-sub">Las piezas que ya terminaste. Podés abrir una copia para armar otra parecida.</p></div><section>' + (l.length ? l.map(plRepoFila).join("") : '<div class="ph-vacio">Todavía no hay piezas terminadas. Cuando mandes una a Jony, queda guardada acá.</div>') + '</section>');
+    return plShell("repositorio", '<div><h1>Repositorio</h1><p class="ph-sub">Las piezas que ya terminaste. Podés abrir una copia para armar otra parecida.</p></div><section>' + (l.length ? l.map(plRepoFila).join("") : '<div class="ph-vacio">Todavía no hay piezas terminadas. Cuando mandes una a Diseño, queda guardada acá.</div>') + '</section>');
   }
   function repoAbrir(x) {
     var msg = "Abrí una copia de «" + x.t + "». Lo que tenías en curso quedó en Borradores.", pl = x.pl;
@@ -7228,7 +7239,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function arcFecha(iso) { var f = new Date(iso); return isNaN(f) ? "" : f.toLocaleString("es-AR", { day: "numeric", month: "numeric", year: "2-digit" }) + " · " + f.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); }
   function arcFila(x) {
     var conf = arcConfirma === x.id, nom = x.arch || (x.t + " (sin descargar)");
-    return '<div class="arc-fil"><div class="arc-nom"><b title="' + esc(nom) + '">' + esc(nom) + '</b><span>' + esc(String(x.t || "").indexOf(gradPlNombre(x.pl)) === 0 ? x.t : gradPlNombre(x.pl) + ' · ' + (x.t || "")) + (x.m ? ' · mandada a Jony' : '') + '</span></div>' +
+    return '<div class="arc-fil"><div class="arc-nom"><b title="' + esc(nom) + '">' + esc(nom) + '</b><span>' + esc(String(x.t || "").indexOf(gradPlNombre(x.pl)) === 0 ? x.t : gradPlNombre(x.pl) + ' · ' + (x.t || "")) + (x.m ? ' · mandada a Diseño' : '') + '</span></div>' +
       '<div class="arc-n" data-l="Modificaciones">' + (x.mods || 0) + '</div><div class="arc-n" data-l="Descargas">' + (x.desc || 0) + '</div><div class="arc-f" data-l="Creada">' + esc(arcFecha(x.f)) + '</div>' +
       '<div class="arc-acc"><button type="button" class="ph-btn" data-act="pl-arc-abrir" data-id="' + esc(x.id) + '">Abrir</button><button type="button" class="ph-btn claro" data-act="pl-arc-copia" data-id="' + esc(x.id) + '">Copia</button><button type="button" class="ph-btn ' + (conf ? 'peligro' : 'claro') + '" data-act="pl-arc-borrar" data-id="' + esc(x.id) + '">' + (conf ? 'Sí, borrar' : 'Borrar') + '</button></div></div>';
   }
@@ -7254,7 +7265,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function envAbrirCopia(b) {
     var x = plEnviados().filter(function (y) { return y.id === b.dataset.id; })[0];
     if (!x || !x.d) return;
-    arcAbrirDatos({ pl: x.tipo, d: x.d, qr: x.qr }, "Abrí una copia de «" + x.t + "», que mandaste a Jony.");
+    arcAbrirDatos({ pl: x.tipo, d: x.d, qr: x.qr }, "Abrí una copia de «" + x.t + "», que mandaste a Diseño.");
     biIrPaso("datos");
   }
   // menú de la izquierda contraíble (boceto AB): se acuerda de cómo lo dejaste
@@ -7302,7 +7313,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     var v = document.getElementById("nombre-fondo"); if (v) v.remove();
     v = document.createElement("div"); v.id = "nombre-fondo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "nombre-t");
     v.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";
-    v.innerHTML = '<div style="background:var(--fondo,#fff);color:inherit;border-radius:0;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h4 id="nombre-t" style="margin:0 0 6px">¿Cómo te llamás?</h4><p class="nota" style="margin:0 0 10px">Jony ve este nombre para saber quién le manda cada plantilla. Queda guardado en este navegador.</p><input class="campo" id="nombre-in" type="text" maxlength="40" autocomplete="name" aria-label="Tu nombre" style="width:100%;box-sizing:border-box" placeholder="Tu nombre"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="boton suave chico" id="nombre-no">Cancelar</button><button type="button" class="boton chico" id="nombre-ok">' + (soloCambiar ? "Guardar" : "Guardar y mandar") + '</button></div></div>';
+    v.innerHTML = '<div style="background:var(--fondo,#fff);color:inherit;border-radius:0;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h4 id="nombre-t" style="margin:0 0 6px">¿Cómo te llamás?</h4><p class="nota" style="margin:0 0 10px">Diseño ve este nombre para saber quién le manda cada plantilla. Queda guardado en este navegador.</p><input class="campo" id="nombre-in" type="text" maxlength="40" autocomplete="name" aria-label="Tu nombre" style="width:100%;box-sizing:border-box" placeholder="Tu nombre"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" class="boton suave chico" id="nombre-no">Cancelar</button><button type="button" class="boton chico" id="nombre-ok">' + (soloCambiar ? "Guardar" : "Guardar y mandar") + '</button></div></div>';
     document.body.appendChild(v);
     var inp = document.getElementById("nombre-in"); inp.value = plMiNombre(); inp.focus(); inp.select();
     function cerrar() { v.remove(); }
@@ -7313,7 +7324,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function plMandarConNombre() { if (plMiNombre()) plMandar(); else plPedirNombre(false); }
   function plMandar() {
     if (plMandando) return;
-    if (!fbListo()) { avisar("Todavía no está conectado el envío. Bajá el .zip y mandáselo a Jony."); return; }
+    if (!fbListo()) { avisar("Todavía no está conectado el envío. Bajá el .zip y mandáselo a Diseño."); return; }
     var paq = plPaquete(), id = "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     plMandando = true; plBotones();
     var trozos = [];
@@ -7334,13 +7345,13 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
         return fbPost("envios", id, Object.assign({ tipo: fbS(paq.pl), de: fbS(plMiNombre() || "Sin nombre"), fecha: fbS(new Date().toISOString()), titulo: fbS(paq.titulo || ""), nombre: fbS(paq.nombre || ""), datos: fbS(JSON.stringify(paq.datos)), partes: fbN(hechos), estado: fbS("nuevo") }, S.plMensaje ? { mensaje: fbS(S.plMensaje) } : {}));
       });
     }).then(function () {
-      plMandando = false; plBotones(); borMandado(paq.datos); plEnviadoAnotar(paq, id); arcMandada(paq); biIrPaso("envios"); avisarAccion("Listo, se lo mandé a Jony como «" + plMiNombre() + "»: «" + (paq.titulo || paq.nombre) + "». Quedó en Envíos.", "Cambiar nombre", function () { plPedirNombre(true); }, 9000);
+      plMandando = false; plBotones(); borMandado(paq.datos); plEnviadoAnotar(paq, id); arcMandada(paq); biIrPaso("envios"); avisarAccion("Listo, se lo mandé a Diseño como «" + plMiNombre() + "»: «" + (paq.titulo || paq.nombre) + "». Quedó en Envíos.", "Cambiar nombre", function () { plPedirNombre(true); }, 9000);
     }, function (e) {
       plMandando = false; plBotones();
       avisar(e && e.message === "tope" ? "Las fotos pesan demasiado para mandarlas. Bajá el .zip y mandáselo por Teams." : "No se pudo mandar (" + String(e && e.message || "sin conexión").slice(0, 40) + "). Probá de nuevo o bajá el .zip y mandáselo por Teams.");
     });
   }
-  function plBotones() { Array.prototype.forEach.call(document.querySelectorAll("[data-act=pl-revisar]"), function (b) { b.disabled = plMandando; b.textContent = plMandando ? "Enviando…" : "Enviar a Jony"; }); }
+  function plBotones() { Array.prototype.forEach.call(document.querySelectorAll("[data-act=pl-revisar]"), function (b) { b.disabled = plMandando; b.textContent = plMandando ? "Enviando…" : "Enviar a Diseño"; }); }
 
 
   // ===== v5: Guardar a mano, aviso al salir, «Enviar a Jony» (panel lateral) y «Mis envíos»
@@ -7408,23 +7419,23 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function plCuando(iso) { var f = new Date(iso); return isNaN(f) ? "" : f.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }); }
   function plPanel(tab) {
     var enEd = plEnEditor(), pl = plantillaSel(), n = plEnviados().length, h;
-    h = '<div class="pl-tit"><h3 id="pl-p-t">Enviar a Jony</h3><button type="button" class="boton suave chico" id="pl-p-x" aria-label="Cerrar">×</button></div>' +
+    h = '<div class="pl-tit"><h3 id="pl-p-t">Enviar a Diseño</h3><button type="button" class="boton suave chico" id="pl-p-x" aria-label="Cerrar">×</button></div>' +
       '<div class="pl-fila"><button type="button" class="bi-chip" id="pl-t1" aria-pressed="' + (tab !== "envios") + '"' + (enEd ? '' : ' hidden') + '>Esta plantilla</button><button type="button" class="bi-chip" id="pl-t2" aria-pressed="' + (tab === "envios") + '">Mis envíos · ' + n + '</button></div>';
     if (tab === "envios" || !enEd) {
       h += n ? plEnviados().map(function (x) { return '<div class="pl-env-it"><div><b>' + esc(x.t) + '</b><span>' + (gradPlNombre(x.tipo)) + ' · ' + esc(plCuando(x.f)) + '</span></div></div>'; }).join("") + '<p>Acá ves lo que mandaste desde este navegador.</p>' : '<p>Todavía no mandaste nada desde este navegador.</p>';
     } else {
       var paq = plPaquete(), info = paq.pl === "grad" || paq.pl === "nac" || paq.pl === "don" || EXT[paq.pl] ? ((paq.arch.length - 1) + (paq.arch.length === 2 ? " foto" : " fotos") + " y la pieza en SVG") : paq.pl === "ing" ? (paq.arch.length + (paq.arch.length === 1 ? " foto" : " fotos")) : ("mailing, A4 color y A4 ByN" + (paq.arch.length ? " · con QR" : "")), est = paq.pl !== "bi" ? "" : biEst.txt;
       h += '<div class="pl-resumen"><small>VA A SALIR</small><b>' + esc(paq.titulo || paq.nombre || "Sin título") + '</b><span>' + (gradPlNombre(paq.pl)) + ' · ' + esc(info) + '</span>' + (est ? '<span>' + esc(est) + '</span>' : '') + '</div>' +
-        '<div class="pl-col"><label for="pl-p-n">Mandás como</label><input class="campo" id="pl-p-n" maxlength="40" autocomplete="name" value="' + esc(plMiNombre()) + '" placeholder="Tu nombre"><p>Jony ve este nombre. Queda guardado en este navegador.</p></div>' +
-        '<div class="pl-col"><label for="pl-p-m">Mensaje para Jony (opcional)</label><textarea class="campo" id="pl-p-m" rows="3" maxlength="300" placeholder="Ej.: lo necesito para el viernes">' + esc(S.plMensaje || "") + '</textarea></div>' +
-        '<div class="pl-col" style="margin-top:auto"><button type="button" class="boton" id="pl-p-ok">Enviar a Jony</button><button type="button" class="boton suave" id="pl-p-v">Volver al formulario</button></div>';
+        '<div class="pl-col"><label for="pl-p-n">Mandás como</label><input class="campo" id="pl-p-n" maxlength="40" autocomplete="name" value="' + esc(plMiNombre()) + '" placeholder="Tu nombre"><p>Diseño ve este nombre. Queda guardado en este navegador.</p></div>' +
+        '<div class="pl-col"><label for="pl-p-m">Mensaje para Diseño (opcional)</label><textarea class="campo" id="pl-p-m" rows="3" maxlength="300" placeholder="Ej.: lo necesito para el viernes">' + esc(S.plMensaje || "") + '</textarea></div>' +
+        '<div class="pl-col" style="margin-top:auto"><button type="button" class="boton" id="pl-p-ok">Enviar a Diseño</button><button type="button" class="boton suave" id="pl-p-v">Volver al formulario</button></div>';
     }
     var v = plFondo(true, h, "pl-p-t");
     var X = function (id) { return document.getElementById(id); };
     X("pl-p-x").onclick = plCerrarFondo; if (X("pl-t1")) X("pl-t1").onclick = function () { plPanel("esta"); }; X("pl-t2").onclick = function () { plPanel("envios"); };
     if (X("pl-p-v")) X("pl-p-v").onclick = plCerrarFondo;
     if (X("pl-p-ok")) X("pl-p-ok").onclick = function () {
-      var nom = X("pl-p-n").value.trim(); if (!nom) { X("pl-p-n").focus(); avisar("Poné tu nombre para que Jony sepa quién manda."); return; }
+      var nom = X("pl-p-n").value.trim(); if (!nom) { X("pl-p-n").focus(); avisar("Poné tu nombre para que Diseño sepa quién manda."); return; }
       guardarLocal("miNombre", nom); S.plMensaje = X("pl-p-m").value.trim(); plComoRefrescar(); plCerrarFondo(); plMandar();
     };
     var f = X("pl-p-n") || X("pl-p-x"); f.focus();
@@ -7707,7 +7718,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
 
 </script>
 <!-- Versión de la página: se sube en cada cambio que se mergea (ver CLAUDE.md), así se sabe si ya llegó -->
-<div id="pl-version" aria-label="Versión de la página">v1.35</div>
+<div id="pl-version" aria-label="Versión de la página">v2.00</div>
 <style>#pl-version { position: fixed; right: 8px; bottom: 6px; z-index: 5; font: 600 10px/1.2 Montserrat, system-ui, sans-serif; letter-spacing: .03em; color: #8a8494; opacity: .75; pointer-events: none; user-select: none; } @media print { #pl-version { display: none; } }</style>
 <script src="/plataforma.js"></script>
 <script>
