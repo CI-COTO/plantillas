@@ -1780,6 +1780,71 @@ html.pf-on .bi-form .boton,html.pf-on .bi-ver .boton,html.pf-on .bi-bajar .boton
 html.pf-on .bi-pie{margin:0 -22px -18px;padding:12px 22px 14px;border-radius:0 0 24px 24px;background:#fff;border-top:1px solid #efefef}
 html.pf-on .bi-blq + .bi-blq{border-top-color:#f0f0f0}
 html.pf-on .ph-split{border-radius:0}
+
+/* ===== v2.0 (ronda 4): Plantillas centrada y editor como el boceto ===== */
+html.pf-on .ph-main{padding:30px 40px 60px;align-items:stretch}
+html.pf-on .ph-main>section,html.pf-on .ph-main>div{width:100%;max-width:1192px;margin-left:auto;margin-right:auto}
+html.pf-on .ph-main>.bi{max-width:1192px}
+/* encabezado del editor: miga, título grande y a la derecha el estado y Guardar */
+html.pf-on .bi-ed>.bi-cab,html.pf-on .ing-ed>.bi-cab{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"volver acc" "tit acc";align-items:end;gap:2px 16px;margin-bottom:10px}
+html.pf-on .bi-ed>.bi-cab .bi-volver,html.pf-on .ing-ed>.bi-cab .bi-volver{grid-area:volver;justify-self:start;background:none;border:0;box-shadow:none;padding:0;min-height:0;height:auto;color:#666;font-size:14px;font-weight:600}
+html.pf-on .bi-cab .bi-volver::after{content:" · Crear nuevo"}
+html.pf-on .bi-cab .bi-volver:hover{color:#191919;text-decoration:underline;background:none}
+html.pf-on .bi-ed>.bi-cab h3,html.pf-on .ing-ed>.bi-cab h3{grid-area:tit;font-family:Dosis,sans-serif;font-weight:700;font-size:44px;line-height:1;padding:4px 0 12px;background:linear-gradient(#E64535,#E64535) left bottom/64px 5px no-repeat}
+html.pf-on .bi-cab .pl-acc{grid-area:acc;align-self:center}
+/* los dos paneles */
+.pl-dos{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);gap:20px;align-items:start}
+.pl-panel{background:#fff;border-radius:26px;box-shadow:0 12px 34px rgba(25,25,25,.08);padding:24px 24px 20px;min-width:0}
+.pl-p-vista{position:sticky;top:12px}
+.pl-panel-t{font-family:Dosis,sans-serif;font-weight:700;font-size:22px;margin:0;padding-bottom:8px;display:inline-block;background:linear-gradient(#E64535,#E64535) left bottom/36px 4px no-repeat;color:#191919}
+.pl-panel-s{color:#666;font-size:13px;margin:8px 0 14px}
+html.pf-on .pl-panel .bi-form,html.pf-on .pl-panel .bi-ver{background:none;box-shadow:none;border-radius:0;padding:0;border:0}
+.pl-p-vista .bi-ver{margin-top:14px}
+.pl-p-vista .bi-corr,.pl-p-vista .bi-vnota{display:none}
+.pl-p-vista .bi-prev-cab h4{display:none}
+html.pf-on .pl-p-vista .bi-prev{border-radius:18px}
+html.pf-on .pl-panel .bi-pie{position:static;margin:18px 0 0;padding:16px 0 0;border-radius:0;background:none;border-top:1px solid #efefef;box-shadow:none;flex-wrap:wrap}
+html.pf-on .pl-panel .bi-pie .bi-bajar{flex-wrap:wrap;gap:10px}
+html.pf-on .pl-panel .bi-pie .bi-nom{flex:1 1 100%}
+html.pf-on body:has(#pagina) #pagina{top:0}
+html.pf-on body:has(#pagina) .pf-top{z-index:950;pointer-events:none}
+html.pf-on body:has(#pagina) .pf-top>*{pointer-events:auto}
+@media (min-width:821px){html.pf-on .ph-main{padding-top:38px}}
+html.pf-on .ph-main>.pl-v2-cab,html.pf-on .ph-main>div:first-child{padding-right:260px}
+html.pf-on .ph-main>.bi{padding-right:0}
+html.pf-on .bi-ed>.bi-cab,html.pf-on .ing-ed>.bi-cab{padding-right:250px}
+html.pf-on .bi-cab .pl-acc{align-self:end;margin-bottom:12px}
+html.pf-on .pl-p-vista .bi-pzs{display:inline-flex;background:#f3f3f3;border-radius:999px;padding:4px;gap:2px}
+html.pf-on .pl-p-vista .bi-pill{border:0;background:none;border-radius:999px;min-height:34px;padding:0 16px;box-shadow:none}
+html.pf-on .pl-p-vista .bi-pill[aria-pressed="true"]{background:#E64535;color:#fff}
+.pl-p-vista{display:grid;grid-template-columns:auto 1fr;align-items:start}
+.pl-p-vista>.pl-panel-t{grid-column:1}
+.pl-p-vista>.bi-ver{grid-column:1/-1}
+.pl-p-vista .bi-vcab{position:absolute;top:22px;right:24px;margin:0}
+.pl-rec-cab{align-items:flex-end}
+html.pf-on .ph-main>.pl-rec-cab{padding-right:0}
+.pl-rec-n{font-family:Montserrat,sans-serif;font-size:15px;font-weight:700;color:#E64535;margin-left:14px;vertical-align:8px}
+.pl-rec-seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 8px 22px rgba(25,25,25,.08);margin-bottom:12px}
+.pl-rec-seg button{border:0;background:none;border-radius:999px;font:600 14px Montserrat,sans-serif;padding:9px 22px;cursor:pointer;color:#191919}
+.pl-rec-seg button[aria-pressed="true"]{background:#E64535;color:#fff;font-weight:700}
+.pl-rec{display:flex;flex-direction:column;gap:14px}
+.pl-rec-f{display:grid;grid-template-columns:96px 40px minmax(0,1fr) auto;gap:14px;align-items:center;background:#fff;border-radius:22px;box-shadow:0 12px 34px rgba(25,25,25,.08);padding:12px 22px 12px 12px;border:2px solid transparent}
+.pl-rec-f.nuevo{border-color:#f6c1bb}
+.pl-rec-m{width:96px;height:80px;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,#fff);overflow:hidden;display:block;align-self:start}
+.pl-rec-m svg{width:100%;height:100%;display:block}
+.pl-rec-av{width:38px;height:38px;border-radius:50%;background:var(--a);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--a) 40%,#fff);align-self:start;margin-top:6px}
+.pl-rec-t p{margin:0;font-size:15px;color:#444}
+.pl-rec-t b{color:#191919;font-size:16px}
+.pl-rec-t small{display:flex;align-items:center;gap:8px;color:#888;font-size:12.5px;margin-top:3px}
+.pl-rec-t small i{font-style:normal;background:#E64535;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px}
+.pl-rec-t q{display:block;margin-top:8px;background:#f3f3f3;border-radius:999px;padding:6px 14px;font-size:12.5px;color:#444;quotes:none;max-width:420px}
+.pl-rec-acc{display:flex;align-items:center;gap:18px}
+.pl-rec-acc .ph-btn{border-radius:999px;padding:0 34px;min-height:42px;box-shadow:0 8px 20px rgba(230,69,53,.28)}
+.pl-rec-x{border:0;background:none;font:600 14px Montserrat,sans-serif;color:#444;cursor:pointer;padding:8px 0}
+.pl-rec-x:hover,.pl-rec-x.si{color:#C4301F}
+.pl-rec-pie{text-align:center;color:#888;font-size:12.5px;margin:6px 0 0}
+.pl-rec-l{border:0;background:none;font:inherit;color:#C4301F;cursor:pointer;padding:0;text-decoration:underline}
+@media (max-width:820px){.pl-rec-f{grid-template-columns:64px 34px minmax(0,1fr);padding:12px}.pl-rec-m{width:64px;height:56px}.pl-rec-acc{grid-column:1/-1;justify-content:flex-end}.pl-rec-seg{width:100%}.pl-rec-seg button{flex:1;padding:9px 6px}}
 </style>
 </head>
 <body>
@@ -4154,6 +4219,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if (tk) h += biTareaBanner(tk); else if (ingTieneDatos(d)) h += plUnirHTML("ing");
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button>' +
       '<button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa<span class="bi-punto ' + ingEst.c + '" id="ing-sw-dot" aria-hidden="true"></span></button></div>';
+    if (plDos() && !F) return plSinPest(h) + plDosHTML(ingDatosHTML(d) + ingPieHTML(d, "vista"), ingVistaHTML(d)) + '</div>';
     return h + (F ? ingFotoHTML(F.p, F.i) : paso === "vista" ? ingVistaHTML(d) : ingDatosHTML(d)) + ingPieHTML(d, paso) + '</div>';
   }
   function ingAvHTML(p, i) {
@@ -4984,6 +5050,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     if (tk) h += biTareaBanner(tk); else if (biTieneDatos(d)) h += plUnirHTML("bi");
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button>' +
       '<button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa<span class="bi-punto ' + biEst.c + '" id="bi-sw-dot" aria-hidden="true"></span></button></div>';
+    if (plDos()) { S.biCorregir = false; S.biPop = null; return plSinPest(h) + plDosHTML(biDatosHTML(d) + biPieHTML(d, "vista"), biVistaHTML(d, v)) + '</div>'; }
     return h + (paso === "vista" ? biVistaHTML(d, v) : biDatosHTML(d)) + biPieHTML(d, paso) + '</div>';
   }
   function biDatosHTML(d) {
@@ -5027,6 +5094,15 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
     var me = document.getElementById("bi-mini-est"); if (me) me.innerHTML = '<span class="' + c + '" aria-hidden="true"></span>' + esc(biEst.txt);
     var tn = document.getElementById("bi-tam-nota"); if (tn) tn.textContent = biTamNota() + " Si no entra, se achica sola.";
   }
+  /* v2.0: en la compu, datos y vista previa uno al lado del otro, como en el boceto (en el celular siguen las pestañas) */
+  function plDos() { return window.innerWidth >= 1180; }
+  function plSinPest(h) { return h.replace(/<div class="pestanas bi-sw"[\s\S]*?<\/div>/, ''); }
+  function plDosHTML(datos, vista) {
+    return '<div class="pl-dos"><section class="pl-panel pl-p-datos" aria-label="Datos de la pieza"><h4 class="pl-panel-t">Datos de la pieza</h4><p class="pl-panel-s">Pegá los textos que te pasaron</p>' + datos + '</section>' +
+      '<section class="pl-panel pl-p-vista" aria-label="Vista previa"><h4 class="pl-panel-t">Vista previa</h4>' + vista + '</section></div>';
+  }
+  var plDosAntes = null;
+  window.addEventListener("resize", function () { var v = plDos(); if (plDosAntes !== null && v !== plDosAntes && plEnEditor()) pintarCuerpo("mesa"); plDosAntes = v; });
   function plEnEditor() { var p = biPaso(); return p === "datos" || p === "vista"; }
   function cuerpoPlantillas() {
     if (!plMiNombre()) return plNombreHTML();
@@ -6060,6 +6136,7 @@ function gAuto(w, h, cab) {
     var d = gradForm(), paso = biPaso(); gradCargarFuentes();
     var h = '<div class="bi ing-ed grad-ed"><div class="bi-cab"><button type="button" class="boton suave chico bi-volver" data-act="pl-volver">‹ Plantillas</button><h3>Graduados</h3>' + plEstadoHTML() + '</div>';
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button><button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa</button></div>';
+    if (plDos()) return plSinPest(h) + plDosHTML(gradDatosHTML(d) + gradPieHTML(d), gradVistaHTML(d)) + '</div>';
     return h + (paso === "vista" ? gradVistaHTML(d) : gradDatosHTML(d)) + gradPieHTML(d) + '</div>';
   }
   function gradPrevRefrescar() { var p = document.getElementById("grad-prev"); if (p) p.innerHTML = gradSVGde(gradForm()); var a = document.getElementById("grad-aj"); if (a) a.innerHTML = gradAjusteHTML(gradForm()); }
@@ -6324,6 +6401,7 @@ function nAuto(w, h, cab) {
     var d = nacForm(), paso = biPaso();
     var h = '<div class="bi ing-ed grad-ed nac-ed"><div class="bi-cab"><button type="button" class="boton suave chico bi-volver" data-act="pl-volver">‹ Plantillas</button><h3>Nacimientos</h3>' + plEstadoHTML() + '</div>';
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button><button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa</button></div>';
+    if (plDos()) return plSinPest(h) + plDosHTML(nacDatosHTML(d) + nacPieHTML(d), nacVistaHTML(d)) + '</div>';
     return h + (paso === "vista" ? nacVistaHTML(d) : nacDatosHTML(d)) + nacPieHTML(d) + '</div>';
   }
   function nacPrevRefrescar() { var p = document.getElementById("nac-prev"); if (p) p.innerHTML = nacSVGde(nacForm()); var a = document.getElementById("nac-aj"); if (a) a.innerHTML = nacAjusteHTML(nacForm()); }
@@ -6509,6 +6587,7 @@ function dSVG(d, logo, hero) {
     var d = donForm(), paso = biPaso();
     var h = '<div class="bi ing-ed grad-ed nac-ed don-ed"><div class="bi-cab"><button type="button" class="boton suave chico bi-volver" data-act="pl-volver">‹ Plantillas</button><h3>Donantes</h3>' + plEstadoHTML() + '</div>';
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button><button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa</button></div>';
+    if (plDos()) return plSinPest(h) + plDosHTML(donDatosHTML(d) + donPieHTML(d), donVistaHTML(d)) + '</div>';
     return h + (paso === "vista" ? donVistaHTML(d) : '<div class="fmt-dos"><div class="fmt-izq">' + donDatosHTML(d) + '</div><aside class="fmt-der" aria-label="Vista previa"><div class="bi-prev-cab"><h4>Vista previa</h4></div><div class="bi-prev ing-prev"><div id="don-prev" class="bi-svg">' + donSVGde(d) + '</div></div></aside></div>') + donPieHTML(d) + '</div>';
   }
   function donRefrescar() { var p = document.getElementById("don-prev"); if (p && p.offsetParent) p.innerHTML = donSVGde(donForm()); }
@@ -7039,6 +7118,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     var d = extForm(k), paso = biPaso();
     var h = '<div class="bi ing-ed grad-ed nac-ed ext-ed"><div class="bi-cab"><button type="button" class="boton suave chico bi-volver" data-act="pl-volver">‹ Plantillas</button><h3>' + esc(EXT[k].nom) + '</h3>' + plEstadoHTML() + '</div>';
     h += '<div class="pestanas bi-sw" role="tablist" aria-label="Datos o vista previa"><button type="button" role="tab" data-act="bi-paso" data-v="datos" aria-selected="' + (paso !== "vista") + '">Datos</button><button type="button" role="tab" data-act="bi-paso" data-v="vista" aria-selected="' + (paso === "vista") + '">Vista previa</button></div>';
+    if (plDos()) return plSinPest(h) + plDosHTML(extDatosHTML(k, d) + extPieHTML(k, d), extVistaHTML(k, d)) + '</div>';
     return h + (paso === "vista" ? extVistaHTML(k, d) : '<div class="fmt-dos"><div class="fmt-izq">' + extDatosHTML(k, d) + '</div><aside class="fmt-der" aria-label="Vista previa"><div class="bi-prev-cab"><h4>Vista previa</h4></div><div class="bi-prev ing-prev"><div id="ext-prev" class="bi-svg">' + extSVGde(k, d) + '</div></div></aside></div>') + extPieHTML(k, d) + '</div>';
   }
   function extRefrescar(k, desdeTxt) {
@@ -7726,7 +7806,30 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   function plRecibidosHTML() {
     if (!envModo()) return plEnviosHTML();
     if (envSes && envLista && !envCargando && !S.recFresco) { S.recFresco = true; setTimeout(function () { envCargar(true); }, 0); }
+    if (envSes && envLista && envLista.length) return plShell("recibidos", plRecV2HTML());
     return plShell("recibidos", '<div><h1>Recibidos</h1><p class="ph-sub">Lo que te mandan desde Plantillas, con su comentario. Es la misma lista que ves en tu OS: si descartás uno acá, desaparece también allá.</p></div><section>' + envHTML() + '</section>');
+  }
+  /* v2.0: Recibidos como el boceto (miniatura, quién lo mandó, comentario, Descartar y Abrir; filtro Todos · Nuevos · Abiertos) */
+  function plRecV2HTML() {
+    var vistos = leerLocal("envVistos", {}), f = S.recFiltro || "todos", n = envNuevos();
+    var l = envLista.filter(function (x) { return f === "todos" || (f === "nuevos" ? !vistos[x.id] : !!vistos[x.id]); });
+    function recCuando(t) { var f = new Date(t); if (isNaN(f)) return ""; var p2 = function (n) { return (n < 10 ? "0" : "") + n; }, hh = p2(f.getHours()) + ":" + p2(f.getMinutes()), d0 = new Date(); d0.setHours(0, 0, 0, 0); var dd = Math.round((d0 - new Date(f.getFullYear(), f.getMonth(), f.getDate())) / 864e5); return dd === 0 ? "Hoy " + hh : dd === 1 ? "Ayer " + hh : f.getDate() + "/" + (f.getMonth() + 1); }
+    var COL = ["#e64535", "#64c6e8", "#7c3c8f", "#65b449", "#ee711e", "#fdc62f"];
+    function colDe(t) { var k = 0; for (var i = 0; i < t.length; i++) k = (k * 31 + t.charCodeAt(i)) >>> 0; return COL[k % COL.length]; }
+    function seg(v, t) { return '<button type="button" data-act="pl-rec-f" data-f="' + v + '" aria-pressed="' + (f === v) + '">' + t + '</button>'; }
+    var h = '<div class="pl-v2-cab pl-rec-cab"><div><p class="pl-v2-miga">Plantillas · Recibidos</p><h1 class="pl-v2-h1">Recibidos' + (n ? ' <span class="pl-rec-n">' + n + (n === 1 ? ' nuevo' : ' nuevos') + '</span>' : '') + '</h1></div>' +
+      '<div class="pl-rec-seg" role="group" aria-label="Ver">' + seg("todos", "Todos") + seg("nuevos", "Nuevos") + seg("abiertos", "Abiertos") + '</div></div>';
+    if (envMsg) h += '<p class="nota env-msg">' + esc(envMsg) + '</p>';
+    h += '<section class="pl-rec">' + (l.length ? l.map(function (x) {
+      var P = PL_V2.filter(function (p) { return p[0] === x.tipo; })[0] || PL_V2[0], nuevo = !vistos[x.id], conf = envBorrar === x.id, de = x.de || "Alguien";
+      return '<article class="pl-rec-f' + (nuevo ? ' nuevo' : '') + '"><span class="pl-rec-m" style="--c:' + P[3] + '" aria-hidden="true">' + plMiniV2(P[3], P[5]) + '</span>' +
+        '<span class="pl-rec-av" style="--a:' + colDe(de) + '" aria-hidden="true">' + esc(de.charAt(0).toUpperCase()) + '</span>' +
+        '<div class="pl-rec-t"><p><b>' + esc(de) + '</b> mandó una pieza de ' + esc(gradPlNombre(x.tipo)) + (x.titulo ? ' · ' + esc(x.titulo) : '') + '</p><small>' + esc(recCuando(x.fecha)) + (nuevo ? ' <i>Nuevo</i>' : '') + '</small>' + (x.mensaje ? '<q>' + esc(x.mensaje) + '</q>' : '') + '</div>' +
+        '<div class="pl-rec-acc">' + (conf ? '<button type="button" class="pl-rec-x si" data-act="bi-env-borrar" data-id="' + esc(x.id) + '">Sí, descartar</button>' : '<button type="button" class="pl-rec-x" data-act="bi-env-borrar" data-id="' + esc(x.id) + '" aria-label="Descartar el envío de ' + esc(de) + '">Descartar</button>') +
+        '<button type="button" class="ph-btn" data-act="bi-env-abrir" data-id="' + esc(x.id) + '"' + (envAbriendo ? ' disabled' : '') + '>' + (envAbriendo === x.id ? 'Abriendo…' : 'Abrir') + '</button></div></article>';
+    }).join("") : '<p class="pl-v2-nada">' + (f === "nuevos" ? "No hay envíos nuevos." : "Todavía no abriste ninguno.") + '</p>') + '</section>' +
+      '<p class="pl-rec-pie">Solo vos ves Recibidos · <button type="button" class="pl-rec-l" data-act="bi-env-act">Actualizar</button> · <button type="button" class="pl-rec-l" data-act="bi-env-salir">Salir</button></p>';
+    return h;
   }
   function plRecibidosCnt() {
     var b = document.querySelector('.ph-nav[data-v="recibidos"]'); if (!b) return;
@@ -7739,6 +7842,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   }
   function plHeaderRefrescar() { var b = document.getElementById("pl-ini"); if (b) b.hidden = !plMiNombre() || !plEnEditor(); }
   function mesaAccion(act, b) {
+    if (act === "pl-rec-f") { S.recFiltro = b.dataset.f; pintarCuerpo("mesa"); return; }
     if (/^ing-/.test(act)) return ingAccion(act, b);
     if (/^grad-/.test(act)) return gradAccion(act, b);
     if (/^nac-/.test(act)) return nacAccion(act, b);
