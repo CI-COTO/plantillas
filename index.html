@@ -1733,6 +1733,53 @@ html.pf-on .pf-subbar { margin-left: var(--pf-izq); }
 /* la barra roja de arriba del editor repite lo del menú (nombre, Inicio de Plantillas): se esconde */
 html.pf-on #pagina > header { display: none; }
 html.pf-on #pagina { left: var(--pf-izq); top: var(--pf-arriba); bottom: var(--pf-abajo); }
+
+/* ===== v2.0: pantallas de Plantillas como en los bocetos (solo la interfaz; los colores de las piezas no cambian) ===== */
+.pl-v2-miga,.pl-v2-h1,.pl-v2-h2{display:none}
+html.pf-on .pl-v2-viejo{display:none}
+html.pf-on .pl-v2-miga{display:block;margin:0 0 4px;color:#666;font-size:14px;font-weight:600}
+html.pf-on .pl-v2-h1{display:block;font-family:Dosis,sans-serif;font-weight:700;letter-spacing:0;font-size:clamp(34px,4vw,44px);padding-bottom:12px;background:linear-gradient(#E64535,#E64535) left bottom/64px 5px no-repeat}
+html.pf-on .pl-v2-h2{display:flex;align-items:baseline;gap:12px;font-family:Dosis,sans-serif;font-weight:700;font-size:22px;margin:0 0 14px;padding-bottom:8px;background:linear-gradient(#E64535,#E64535) left bottom/36px 4px no-repeat;color:#191919}
+.pl-v2-h2 small{font-size:15px;color:#666;font-weight:600}
+.pl-v2-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap}
+.pl-v2-busca{display:none}
+html.pf-on .pl-v2-busca{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 20px;min-height:48px;width:min(320px,100%);box-shadow:0 8px 22px rgba(25,25,25,.08);margin-bottom:12px}
+.pl-v2-busca svg{width:18px;height:18px;fill:none;stroke:#666;stroke-width:2.4;stroke-linecap:round;flex:none}
+.pl-v2-busca input{border:0;outline:0;background:none;font:inherit;font-size:15px;flex:1;min-width:0}
+html.pf-on .pl-v2-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+html.pf-on .pl-v2-card{flex-direction:column;align-items:stretch;padding:12px 12px 16px;gap:12px;border:2px solid transparent;border-radius:22px;box-shadow:0 12px 34px rgba(25,25,25,.08);min-height:0}
+html.pf-on .pl-v2-card[hidden]{display:none}
+html.pf-on .pl-v2-card:hover{border-color:var(--c);transform:none}
+.pl-v2-fondo{display:none}
+html.pf-on .pl-v2-fondo{display:block;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,#fff);overflow:hidden;aspect-ratio:240/200}
+.pl-v2-mini{display:block;width:100%;height:100%}
+.pl-v2-t,.pl-v2-pie{display:none}
+html.pf-on .pl-v2-t{display:flex;flex-direction:column;gap:3px;padding:0 8px}
+html.pf-on .pl-v2-t b{font-size:16px;font-weight:700}
+html.pf-on .pl-v2-d{font-size:12.5px;color:#666}
+html.pf-on .pl-v2-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 8px}
+.pl-v2-crear{color:var(--c);font-weight:700;font-size:14px}
+.pl-v2-val{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:#444}
+.pl-v2-val i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+html.pf-on .pl-v2-card .t,html.pf-on .pl-v2-card .ph-mini,html.pf-on .pl-v2-card .fl{display:none}
+.pl-v2-nada{color:#666;font-size:15px}
+html.pf-on .pl-v2-segl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+html.pf-on .ph-fil{border:0;border-radius:20px;box-shadow:0 12px 34px rgba(25,25,25,.08);padding:16px 18px}
+html.pf-on .pl-v2-segl .ph-fil{margin:0;flex-wrap:wrap}
+html.pf-on .ph-btn{border-radius:999px}
+html.pf-on .ph-main>section,html.pf-on .ph-main>div{max-width:1320px}
+html.pf-on .ph-ejs{margin-top:22px}
+html.pf-on .ph-ej{border-radius:999px;background:#fff;box-shadow:0 4px 12px rgba(25,25,25,.06)}
+
+/* v2.0: editor de cada plantilla en dos paneles blancos (datos y vista previa) */
+html.pf-on .bi-form,html.pf-on .bi-ver{background:#fff;border-radius:24px;box-shadow:0 12px 34px rgba(25,25,25,.08);padding:22px 22px 18px}
+html.pf-on .bi-blq-cab h4,html.pf-on .bi-ver-cab h4,html.pf-on .bi-prev-cab h4,html.pf-on .bi-cab h3{font-family:Dosis,sans-serif;font-weight:700;font-size:20px;padding-bottom:8px;background:linear-gradient(#E64535,#E64535) left bottom/32px 4px no-repeat}
+html.pf-on .bi-prev{background:#f2f2f2;border-radius:18px;padding:16px}
+html.pf-on .bi-form input:not([type=checkbox]):not([type=radio]):not([type=range]),html.pf-on .bi-form select,html.pf-on .bi-form textarea{border-radius:12px}
+html.pf-on .bi-form .boton,html.pf-on .bi-ver .boton,html.pf-on .bi-bajar .boton,html.pf-on .bi-chip{border-radius:999px}
+html.pf-on .bi-pie{margin:0 -22px -18px;padding:12px 22px 14px;border-radius:0 0 24px 24px;background:#fff;border-top:1px solid #efefef}
+html.pf-on .bi-blq + .bi-blq{border-top-color:#f0f0f0}
+html.pf-on .ph-split{border-radius:0}
 </style>
 </head>
 <body>
@@ -7613,23 +7660,48 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
       '<div class="ph-yo" data-tip="' + esc(nom) + ' · mandás con este nombre"><span class="ph-av" aria-hidden="true">' + esc(nom.charAt(0).toUpperCase()) + '</span><span><b>' + esc(nom) + '</b></span><button type="button" class="ph-cam" data-act="pl-cambiar-nombre">Cambiar</button></div></aside>' +
       '<main class="ph-main">' + contenido + '</main></div>';
   }
+  /* v2.0: «Crear nuevo» como en los bocetos: miniatura con el color del valor, buscador y «Seguí donde dejaste» */
+  var PL_V2 = [
+    ["bi", "Búsqueda interna", "Mailing, A4 color y A4 ByN", "#7c3c8f", "Somos Compromiso", "lineas"],
+    ["ing", "Ingresos", "Bienvenida de Somos Familia", "#65b449", "Somos Familia", "caras"],
+    ["grad", "Graduados", "Felicitaciones, 1 o 2 personas", "#65b449", "Somos Familia", "caras"],
+    ["nac", "Nacimientos", "Felicitaciones, hasta 4 personas", "#65b449", "Somos Familia", "caras"],
+    ["don", "Donantes", "Pedido de donantes de sangre", "#e64535", "Somos COTO", "foto"],
+    ["fer", "Feriados", "Aviso de feriados y guardias", "#e64535", "Somos COTO", "foto"],
+    ["sue", "Disponibilidad de sueldos", "Recibo de sueldo digital: mes y año", "#e64535", "Somos COTO", "foto"],
+    ["ben", "Coto Beneficios", "Tarjeta acreditada: mes y año", "#e64535", "Somos COTO", "foto"]
+  ];
+  function plMiniV2(c, forma) {
+    var cuerpo = forma === "caras"
+      ? [0, 1].map(function (f) { return [0, 1].map(function (k) { var x = 78 + k * 44, y = 74 + f * 52; return '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + c + '" opacity=".35"/><rect x="' + (x - 14) + '" y="' + (y + 18) + '" width="28" height="4" rx="2" fill="' + c + '"/><rect x="' + (x - 10) + '" y="' + (y + 25) + '" width="20" height="3" rx="1.5" fill="#d6d6d6"/>'; }).join(""); }).join("")
+      : forma === "foto"
+        ? '<circle cx="100" cy="92" r="22" fill="' + c + '" opacity=".35"/><rect x="56" y="128" width="88" height="5" rx="2.5" fill="' + c + '" opacity=".8"/><rect x="66" y="140" width="68" height="4" rx="2" fill="#d6d6d6"/><rect x="72" y="150" width="56" height="4" rx="2" fill="#d6d6d6"/>'
+        : '<rect x="58" y="78" width="84" height="5" rx="2.5" fill="' + c + '" opacity=".8"/><rect x="62" y="92" width="76" height="4" rx="2" fill="#d6d6d6"/><rect x="62" y="102" width="76" height="4" rx="2" fill="#d6d6d6"/><rect x="72" y="112" width="56" height="4" rx="2" fill="#d6d6d6"/>';
+    return '<svg class="pl-v2-mini" viewBox="0 0 200 170" aria-hidden="true" style="--c:' + c + '"><path d="M150 112c20 0 40 8 60 20v10c-20-12-40-20-60-20z" fill="' + c + '" opacity=".35"/><path d="M150 124c20 0 40 8 60 20v6c-20-12-40-20-60-20z" fill="' + c + '" opacity=".25"/><rect x="46" y="18" width="108" height="152" rx="3" fill="#fff"/><rect x="46" y="18" width="108" height="34" fill="' + c + '"/><circle cx="100" cy="35" r="9" fill="#fff"/>' + cuerpo + '</svg>';
+  }
   function plInicioHTML() {
     biForm(); ingForm();
     var seg = plBorItems().slice(0, 3);
-    var h = '<div><h1>Hola, ' + esc(plMiNombre()) + '</h1><p class="ph-sub">¿Qué querés hacer hoy?</p></div>' +
-      '<section aria-labelledby="ph-e1"><span class="ph-eti" id="ph-e1">CREAR NUEVO</span><div class="ph-dos">' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="bi"><span class="ph-mini" style="background:#6B2A8B"></span><span class="t"><b>Búsqueda interna</b><span>Mailing, A4 color y A4 ByN</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="ing"><span class="ph-mini" style="background:#65B449"></span><span class="t"><b>Ingresos</b><span>Bienvenida de Somos Familia</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="grad"><span class="ph-mini" style="background:#65B449"></span><span class="t"><b>Graduados</b><span>Felicitaciones, 1 o 2 personas</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="nac"><span class="ph-mini" style="background:#65B449"></span><span class="t"><b>Nacimientos</b><span>Felicitaciones, hasta 4 personas</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="don"><span class="ph-mini" style="background:#E7342F"></span><span class="t"><b>Donantes</b><span>Pedido de donantes de sangre</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="fer"><span class="ph-mini" style="background:#9A9A9A"></span><span class="t"><b>Feriados</b><span>Aviso de feriados y guardias</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="sue"><span class="ph-mini" style="background:#E7342F"></span><span class="t"><b>Disponibilidad de sueldos</b><span>Recibo de sueldo digital: mes y año</span></span><span class="fl" aria-hidden="true">›</span></button>' +
-      '<button type="button" class="ph-card" data-act="pl-nueva" data-pl="ben"><span class="ph-mini" style="background:#E7342F"></span><span class="t"><b>Coto Beneficios</b><span>Tarjeta acreditada: mes y año</span></span><span class="fl" aria-hidden="true">›</span></button></div>' +
-      '<div class="ph-ejs">¿Querés ver cómo queda? <button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="bi">Ejemplo de Búsqueda interna</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="ing">Ejemplo de Ingresos</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="grad">Ejemplo de Graduados</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="nac">Ejemplo de Nacimientos</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="don">Ejemplo de Donantes</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="fer">Ejemplo de Feriados</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="sue">Ejemplo de Sueldos</button><button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="ben">Ejemplo de Beneficios</button></div></section>';
-    if (seg.length) h += '<section aria-labelledby="ph-e2"><span class="ph-eti" id="ph-e2">SEGUIR DONDE QUEDASTE</span>' + seg.map(plBorFila).join("") + '</section>';
+    var tarjetas = PL_V2.map(function (p) {
+      return '<button type="button" class="ph-card pl-v2-card" data-act="pl-nueva" data-pl="' + p[0] + '" data-busca="' + esc((p[1] + " " + p[2] + " " + p[4]).toLowerCase()) + '" style="--c:' + p[3] + '">' +
+        '<span class="pl-v2-fondo">' + plMiniV2(p[3], p[5]) + '</span>' +
+        '<span class="pl-v2-t"><b>' + esc(p[1]) + '</b><span class="pl-v2-d">' + esc(p[2]) + '</span></span>' +
+        '<span class="pl-v2-pie"><span class="pl-v2-crear">Crear <span aria-hidden="true">›</span></span><span class="pl-v2-val"><i></i>' + esc(p[4]) + '</span></span></button>';
+    }).join("");
+    var h = '<div class="pl-v2-cab"><div><p class="pl-v2-miga">Plantillas · Crear nuevo</p><h1 class="pl-v2-h1">Crear nuevo</h1><h1 class="pl-v2-viejo">Hola, ' + esc(plMiNombre()) + '</h1><p class="ph-sub pl-v2-viejo">¿Qué querés hacer hoy?</p></div>' +
+      '<label class="pl-v2-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Buscar plantilla" aria-label="Buscar plantilla" oninput="plBuscarV2(this.value)"></label></div>';
+    if (seg.length) h += '<section class="pl-v2-seg" aria-labelledby="ph-e2"><h2 class="pl-v2-h2" id="ph-e2">Seguí donde dejaste</h2><div class="pl-v2-segl">' + seg.map(plBorFila).join("") + '</div></section>';
+    h += '<section aria-labelledby="ph-e1"><h2 class="pl-v2-h2" id="ph-e1">Plantillas <small>' + PL_V2.length + '</small></h2><span class="ph-eti pl-v2-viejo">CREAR NUEVO</span><div class="ph-dos pl-v2-grid">' + tarjetas + '</div>' +
+      '<p class="pl-v2-nada" hidden>No hay plantillas con ese nombre.</p>' +
+      '<div class="ph-ejs">¿Querés ver cómo queda? ' + PL_V2.map(function (p) { return '<button type="button" class="ph-ej" data-act="pl-ejemplo" data-pl="' + p[0] + '">Ejemplo de ' + esc(p[0] === "sue" ? "Sueldos" : p[0] === "ben" ? "Beneficios" : p[1]) + '</button>'; }).join("") + '</div></section>';
     return plShell("inicio", h);
   }
+  window.plBuscarV2 = function (q) {
+    q = String(q || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    var n = 0;
+    document.querySelectorAll(".pl-v2-card").forEach(function (b) { var ok = !q || b.dataset.busca.normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(q) >= 0; b.hidden = !ok; if (ok) n++; });
+    var nada = document.querySelector(".pl-v2-nada"); if (nada) nada.hidden = n > 0;
+  };
   function plSelectorHTML() { return plInicioHTML(); }
   function plBorFila(x) {
     var f = x.f ? new Date(x.f) : null, cuando = f && !isNaN(f) ? f.toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "", conf = borBorrar === x.id;
