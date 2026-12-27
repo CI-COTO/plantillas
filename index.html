@@ -1555,20 +1555,21 @@ body:has(.ph-app) #pagina > header, body:has(.ph-split) #pagina > header { displ
 body:has(.ph-app) #c-mesa, body:has(.ph-split) #c-mesa { max-width: none; padding: 0; }
 .ph-app, .ph-split { flex: 1 0 auto; display: flex; font-family: Montserrat, system-ui, sans-serif; color: #231F20; background: #F5F3F1; min-height: 100vh; box-sizing: border-box; }
 .ph-app *, .ph-split * { box-sizing: border-box; }
-.ph-side { width: 290px; flex-shrink: 0; background: #D12A24; color: #fff; padding: 28px 20px; display: flex; flex-direction: column; gap: 28px; }
+.ph-espera { background: #E64535; }
+.ph-side { width: 290px; flex-shrink: 0; background: #E64535; color: #fff; padding: 28px 20px; display: flex; flex-direction: column; gap: 28px; }
 .ph-marca2 { padding: 0 10px; display: flex; flex-direction: column; gap: 2px; }
 .ph-marca2 b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .ph-marca2 small { font-size: 12px; opacity: .92; }
 .ph-side nav { display: flex; flex-direction: column; gap: 6px; }
 .ph-nav { text-align: left; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: transparent; border: 0; border-radius: 0; padding: 0 16px; min-height: 52px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .ph-nav:hover { background: rgba(255,255,255,.14); }
-.ph-nav[aria-current="page"] { background: #fff; color: #D12A24; font-weight: 700; }
+.ph-nav[aria-current="page"] { background: #fff; color: #E64535; font-weight: 700; }
 .ph-nav .lbl { flex: 1 1 auto; }
 .ph-nav .cnt { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.25); border-radius: 0; padding: 2px 10px; }
 .ph-nav[aria-current="page"] .cnt { background: #F1EAEA; }
 .ph-nav:focus-visible, .ph-cam:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .ph-yo { margin-top: auto; background: rgba(255,255,255,.15); border-radius: 0; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
-.ph-av { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #D12A24; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ph-av { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #E64535; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ph-yo > span:nth-child(2) { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .ph-yo b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-yo small { font-size: 11px; opacity: .92; }
@@ -1580,7 +1581,7 @@ body:has(.ph-app) #c-mesa, body:has(.ph-split) #c-mesa { max-width: none; paddin
 .ph-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
 .ph-card { text-align: left; font: inherit; color: #231F20; background: #fff; border: 1px solid #E4DEDA; border-radius: 0; padding: 20px; display: flex; align-items: center; gap: 16px; min-height: 100px; cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .ph-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(35,31,32,.1); }
-.ph-card:focus-visible, .ph-btn:focus-visible, .ph-in:focus-visible, .ph-ej:focus-visible { outline: 3px solid #D12A24; outline-offset: 2px; }
+.ph-card:focus-visible, .ph-btn:focus-visible, .ph-in:focus-visible, .ph-ej:focus-visible { outline: 3px solid #E64535; outline-offset: 2px; }
 .ph-mini { width: 60px; height: 60px; border-radius: 0; flex-shrink: 0; }
 .ph-card .t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ph-card .t b { font-size: 17px; font-weight: 700; }
@@ -1630,7 +1631,7 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
 .ph-app.plegado .ph-marca2, .ph-app.plegado .ph-nav .lbl, .ph-app.plegado .ph-nav .cnt, .ph-app.plegado .ph-yo > span:nth-child(2), .ph-app.plegado .ph-cam { display: none; }
 .ph-app.plegado .ph-nav { padding: 0; justify-content: center; position: relative; }
 .ph-app.plegado .ph-nav.con::before { content: ""; position: absolute; top: 12px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
-.ph-app.plegado .ph-nav.con[aria-current="page"]::before { background: #D12A24; }
+.ph-app.plegado .ph-nav.con[aria-current="page"]::before { background: #E64535; }
 .ph-app.plegado .ph-yo { padding: 8px 0; justify-content: center; background: transparent; position: relative; }
 .ph-app.plegado .ph-nav:hover::after, .ph-app.plegado .ph-nav:focus-visible::after, .ph-app.plegado .ph-yo:hover::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: #231F20; color: #fff; font-size: 13px; font-weight: 700; padding: 6px 10px; white-space: nowrap; z-index: 20; pointer-events: none; }
 .arc-cab, .arc-fil { display: grid; grid-template-columns: minmax(0, 1fr) 120px 92px 130px 250px; align-items: center; gap: 12px; }
@@ -1671,19 +1672,19 @@ a.ph-nav { text-decoration: none; box-sizing: border-box; }
 .nac-ed #nac-prev { width: 100%; max-width: 430px; }
 .grad-ed #grad-prev { width: 100%; max-width: 430px; }
 .grad-ed .ing-av.falta span { font-size: 28px; line-height: 1; color: #659E48; }
-.ph-card .fl { font-size: 20px; color: #D12A24; }
+.ph-card .fl { font-size: 20px; color: #E64535; }
 .ph-ejs { margin-top: 12px; font-size: 13px; color: #5E5656; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ph-ej { font: inherit; font-size: 13px; font-weight: 700; color: #231F20; background: #F1EAEA; border: 0; border-radius: 0; padding: 0 14px; min-height: 36px; cursor: pointer; }
 .ph-fil { background: #fff; border: 1px solid #E4DEDA; border-radius: 0; padding: 16px 20px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .ph-fil > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ph-fil b { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-fil span { font-size: 13px; color: #5E5656; }
-.ph-btn { font: inherit; font-weight: 700; font-size: 16px; background: #D12A24; color: #fff; border: 0; border-radius: 0; min-height: 46px; padding: 0 24px; cursor: pointer; flex-shrink: 0; }
+.ph-btn { font: inherit; font-weight: 700; font-size: 16px; background: #E64535; color: #fff; border: 0; border-radius: 0; min-height: 46px; padding: 0 24px; cursor: pointer; flex-shrink: 0; }
 .ph-btn.claro { background: #F1EAEA; color: #231F20; font-size: 14px; }
 .ph-btn.peligro { background: #fff; color: #B3231D; border: 1px solid #E4DEDA; font-size: 14px; }
 .ph-vacio { font-size: 15px; color: #5E5656; background: #fff; border: 1px dashed #CFC8C4; border-radius: 0; padding: 28px; text-align: center; }
-.ph-in { font: inherit; font-size: 20px; padding: 16px 18px; border: 2px solid #D12A24; border-radius: 0; background: #fff; color: #231F20; }
-.ph-lado { flex: 1 1 50%; background: #D12A24; color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.ph-in { font: inherit; font-size: 20px; padding: 16px 18px; border: 2px solid #E64535; border-radius: 0; background: #fff; color: #231F20; }
+.ph-lado { flex: 1 1 50%; background: #E64535; color: #fff; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
 .ph-marca { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
 .ph-marca i { width: 14px; height: 14px; background: #fff; border-radius: 0; display: inline-block; }
 .ph-gr { margin: 0 0 18px; font-size: clamp(32px, 4.4vw, 56px); font-weight: 800; letter-spacing: -.04em; line-height: 1; max-width: 520px; }
@@ -7492,6 +7493,8 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     return items;
   }
   function plNombreHTML() {
+    /* v2.0: sin nombre, la bienvenida es la de la plataforma (plataforma.js); esta pantalla queda como respaldo si no cargó */
+    if (window.Plataforma) return '<div class="ph-split ph-espera"></div>';
     return '<div class="ph-split"><div class="ph-lado"><div class="ph-marca"><i></i>Plantillas</div><div><h2 class="ph-gr">Armá tus piezas</h2><div class="ph-chips"><span>Búsqueda interna</span><span>Ingresos</span></div></div></div>' +
       '<div class="ph-form"><div class="ph-caja"><h1>¿Cómo te llamás?</h1><p>Es la primera vez que entrás. Con tu nombre se guardan tus borradores y archivados: escribilo igual en otra compu y los vas a encontrar. Jony también lo ve en cada plantilla que le mandás.</p>' +
       '<label for="ph-nom">Tu nombre</label><input class="ph-in" id="ph-nom" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go"><button type="button" class="ph-btn" data-act="pl-nombre-ok">Entrar</button></div></div></div>';
@@ -7501,6 +7504,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
     guardarLocal("miNombre", n.slice(0, 40)); plComoRefrescar(); biIrPaso("inicio");
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.id === "ph-nom") { e.preventDefault(); plNombreOk(); } });
+  document.addEventListener("pf:nombre", function () { plComoRefrescar(); if (document.querySelector(".ph-split")) biIrPaso("inicio"); else if (!plEnEditor()) pintarCuerpo("mesa"); });
   // ===== Usuarios en la nube (sin login, solo con el nombre). Borradores, Archivados y Mis envíos de cada persona se guardan en el
   // Firestore de plantillasform (usuarios/{clave}/{borradores|archivados|envios}/{id}), así se recuperan desde cualquier compu escribiendo
   // el mismo nombre. El navegador sigue siendo la copia de trabajo: cada cambio se sube a los pocos segundos y al abrir la página (o volver
@@ -7730,7 +7734,7 @@ if (window.Plataforma) Plataforma.montar({ app: "pla",
     n: function (b) { var c = b.querySelector(".cnt"); return c ? c.textContent : ""; },
     activo: function (b) { return b.getAttribute("aria-current") === "page"; } },
   ocultarSi: function () { return !!document.querySelector(".ph-split"); },
-  cambiarNombre: function () { var b = document.querySelector('[data-act="pl-cambiar-nombre"]'); if (b) b.click(); } });
+  pedirNombre: true });
 </script>
 </body>
 </html>
