@@ -6906,11 +6906,16 @@ function dSVG(d, logo, hero) {
     }
     return r;
   }
-  // La entrada del logo de Somos Compromiso es la animación original de Jony (SomosCompromiso.mov), pasada a una lámina de cuadros
-  // blancos con transparencia: 10 por fila, uno por cuadro del video (60 por segundo) hasta el 100 y después uno de cada tres.
-  var BVL = { src: "logo-compromiso-animado.webp", x: 564, y: 35, w: 511, h: 237, desde: 20, n: 115 }, bvLogoImg = null, bvLogoP = null;
+  // La entrada del logo de Somos Compromiso se dibuja en vector con /valores/valores-animados.js (repo ci-coto.github.io, la misma animación de la sección Valores),
+  // que se carga recién al usar el video. x, y = centro del recuadro 16:9 de la animación y ancho = su ancho: con esos valores cae en el mismo lugar que
+  // la animación original de Jony (SomosCompromiso.mov); lo que sobra a la derecha queda fuera de la pieza. Entra a los 20 cuadros y después queda quieto.
+  var BVL = { src: "/valores/valores-animados.js", x: 982, y: 162.7, ancho: 890.9, desde: 20 / 60 }, bvLogoP = null;
   function bvCargarLogo() {
-    if (!bvLogoP) bvLogoP = new Promise(function (ok, no) { var im = new Image(); im.onload = function () { bvLogoImg = im; ok(); }; im.onerror = function () { bvLogoP = null; no(new Error("sin logo")); }; im.src = BVL.src; });
+    if (window.ValoresAnimados) return Promise.resolve();
+    if (!bvLogoP) bvLogoP = new Promise(function (ok, no) {
+      function mal() { bvLogoP = null; no(new Error("sin logo")); }
+      var sc = document.createElement("script"); sc.onload = function () { if (window.ValoresAnimados) ok(); else mal(); }; sc.onerror = mal; sc.src = BVL.src; document.head.appendChild(sc);
+    });
     return bvLogoP;
   }
   function bvCargarQR() {
@@ -6959,12 +6964,8 @@ function dSVG(d, logo, hero) {
   function bvRecorte(c, x, y, w, h, dib) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); dib(); c.restore(); }
   function bvEscala(c, x, y, k, dib) { if (k <= 0) return; c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y); dib(); c.restore(); }
   function bvCompromiso(c, t) {
-    var j = Math.floor(t * 60 + .001) - BVL.desde, k = 100 - BVL.desde; if (!bvLogoImg || j < 0) return;
-    if (j > k) j = k + Math.floor((j - k) / 3);
-    j = Math.min(BVL.n - 1, j);
-    var x = (j % 10) * (BVL.w + 2), y = Math.floor(j / 10) * (BVL.h + 2), d = BVL.x + BVL.w;
-    c.drawImage(bvLogoImg, x, y, BVL.w, BVL.h, BVL.x, BVL.y, BVL.w, BVL.h);
-    if (d < BV.W) c.drawImage(bvLogoImg, x + BVL.w - 1, y, 1, BVL.h, d, BVL.y, BV.W - d, BVL.h);  // la animación termina unos píxeles antes del borde: se estira la última columna
+    var V = window.ValoresAnimados, u = t - BVL.desde; if (!V || u < 0) return;
+    V.dibujar(c, Math.min(u, V.entrada), { valor: "compromiso", x: BVL.x, y: BVL.y, ancho: BVL.ancho, color: "#FFFFFF" });
   }
   function bvCoto(c, t, L, k) {
     var g = 0, g2 = 0, z = 1, s = 176 / 56.91;
@@ -8003,7 +8004,7 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
 
 </script>
 <!-- Versión de la página: se sube en cada cambio que se mergea (ver CLAUDE.md), así se sabe si ya llegó -->
-<div id="pl-version" aria-label="Versión de la página">v2.00</div>
+<div id="pl-version" aria-label="Versión de la página">v2.01</div>
 <style>#pl-version { position: fixed; right: 8px; bottom: 6px; z-index: 5; font: 600 10px/1.2 Montserrat, system-ui, sans-serif; letter-spacing: .03em; color: #8a8494; opacity: .75; pointer-events: none; user-select: none; } @media print { #pl-version { display: none; } }</style>
 <script src="/plataforma.js"></script>
 <script>
