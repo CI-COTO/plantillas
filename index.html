@@ -7541,7 +7541,14 @@ if (typeof module !== "undefined") module.exports = { EXT: EXT, eSVG: eSVG, eDis
   }
   function plNombreHTML() {
     /* v2.0: sin nombre, la bienvenida es la de la plataforma (plataforma.js); esta pantalla queda como respaldo si no cargó */
-    if (window.Plataforma) return '<div class="ph-split ph-espera"></div>';
+    /* plataforma.js se carga después de este script: al primer pintado todavía no existe window.Plataforma.
+       Se muestra el fondo rojo y, solo si a los 4 s la plataforma no apareció, el ingreso de respaldo. */
+    if (window.Plataforma || !window.plSinPlataforma) {
+      if (!window.Plataforma && !window.plEsperaT) window.plEsperaT = setTimeout(function () {
+        if (!window.Plataforma && !plMiNombre()) { window.plSinPlataforma = true; biIrPaso("inicio"); }
+      }, 4000);
+      return '<div class="ph-split ph-espera"></div>';
+    }
     return '<div class="ph-split"><div class="ph-lado"><div class="ph-marca"><i></i>Plantillas</div><div><h2 class="ph-gr">Armá tus piezas</h2><div class="ph-chips"><span>Búsqueda interna</span><span>Ingresos</span></div></div></div>' +
       '<div class="ph-form"><div class="ph-caja"><h1>¿Cómo te llamás?</h1><p>Es la primera vez que entrás. Con tu nombre se guardan tus borradores y archivados: escribilo igual en otra compu y los vas a encontrar. Jony también lo ve en cada plantilla que le mandás.</p>' +
       '<label for="ph-nom">Tu nombre</label><input class="ph-in" id="ph-nom" type="text" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go"><button type="button" class="ph-btn" data-act="pl-nombre-ok">Entrar</button></div></div></div>';
